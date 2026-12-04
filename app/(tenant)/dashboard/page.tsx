@@ -335,7 +335,7 @@ export default function DashboardPage() {
   ) : null
 
   return (
-    <AppShell title={isAdmin ? 'Payment Gateway Overview' : 'TENANT OVERVIEW'} role={user.role} menus={menus}>
+    <AppShell title={isAdmin ? 'Payment Gateway Overview' : ''} role={user.role} menus={menus}>
       <FilterBar
         onApply={() => void load()}
         onClear={() =>
