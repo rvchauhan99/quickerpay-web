@@ -275,13 +275,13 @@ export default function PayinPage() {
   }
 
   const handleInjectionAccept = async () => {
-    if (!acceptInjection || !accessToken || !acceptUpiId || submitting) return
+    if (!acceptInjection || !accessToken || submitting) return
     setSubmitting(acceptInjection.id)
     try {
       await apiRequest(`/api/v1/payin/${acceptInjection.id}/accept`, {
         method: 'POST',
         token: accessToken,
-        body: { upi_account_id: acceptUpiId },
+        body: acceptUpiId ? { upi_account_id: acceptUpiId } : {},
         headers: { 'Idempotency-Key': crypto.randomUUID() },
       })
       setAcceptInjection(null)
@@ -845,7 +845,7 @@ export default function PayinPage() {
               </button>
               <button
                 type="button"
-                disabled={!acceptUpiId || submitting === acceptInjection.id}
+                disabled={submitting === acceptInjection.id}
                 className="h-8 rounded bg-zinc-900 px-3 text-xs text-white disabled:opacity-60"
                 onClick={() => void handleInjectionAccept()}
               >
@@ -864,9 +864,9 @@ export default function PayinPage() {
               ) : null}
               {' '}· <MoneyDisplay amountMinor={acceptInjection.amount_minor} />
             </p>
-            <FormField label="UPI" required hint={`Select an ACTIVE UPI owned by the injection ${bankerLabel()}.`}>
+            <FormField label="UPI (optional)" hint={`Optional. An ACTIVE UPI owned by the injection ${bankerLabel()}; leave blank to accept without a UPI.`}>
               <Select value={acceptUpiId} onChange={(event) => setAcceptUpiId(event.target.value)} aria-label="Select UPI">
-                <option value="">Select UPI</option>
+                <option value="">No UPI</option>
                 {injectionAcceptUpis.map((upi) => (
                   <option key={upi.id} value={upi.id}>{upi.upi_address}</option>
                 ))}
