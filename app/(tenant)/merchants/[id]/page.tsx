@@ -39,6 +39,7 @@ import { RateDisplay } from '@/lib/money'
 import { hasMenu } from '@/lib/session'
 import { useSuperAdminDirectory } from '@/lib/useDirectory'
 import { useTenantScreen } from '@/lib/useTenantScreen'
+import { MerchantUsersPanel } from '@/components/merchant-users/MerchantUsersPanel'
 
 interface SupagoStatus {
   connected: boolean
@@ -64,6 +65,7 @@ type PanelIntegrationType = 'none' | 'supago' | 'crici'
 type AdvancedSectionId =
   | 'contacts'
   | 'portal'
+  | 'portal_users'
   | 'agent'
   | 'withdrawals'
   | 'gateway'
@@ -660,6 +662,9 @@ export default function MerchantDetailPage() {
       label: 'Portal',
       ...(merchant?.portal_user_status === 'ACTIVE' ? { badge: 'ON' } : {}),
     },
+    ...(canEdit && (user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN')
+      ? [{ id: 'portal_users', label: 'Portal users' }]
+      : []),
     { id: 'agent', label: agentLabel() },
     { id: 'withdrawals', label: 'Withdrawals' },
     {
@@ -1101,6 +1106,15 @@ export default function MerchantDetailPage() {
                   <Input value={merchant.portal_user_status ?? 'Not enabled'} readOnly />
                 </FormField>
               </FormGrid>
+            </FormSection>
+          ) : null}
+
+          {advancedSection === 'portal_users' && canEdit && accessToken ? (
+            <FormSection
+              title="Portal users"
+              description={`Extra portal logins for this ${merchantLabel()}. Each sees only this ${merchantLabel()}'s data.`}
+            >
+              <MerchantUsersPanel apiBase={`/api/v1/merchants/${merchant.id}/users`} accessToken={accessToken} />
             </FormSection>
           ) : null}
 

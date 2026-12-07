@@ -20,6 +20,7 @@ export function ResetTemporaryPasswordDialog({
   title,
   subtitle,
   confirmLabel = 'Reset password',
+  endpoint,
   onClose,
   onDone,
 }: {
@@ -28,6 +29,8 @@ export function ResetTemporaryPasswordDialog({
   title: string
   subtitle?: string
   confirmLabel?: string
+  /** Override the reset URL (merchant portal users). Defaults to POST /users/:id/reset-password. */
+  endpoint?: string
   onClose: () => void
   onDone: (temporaryPassword: string) => void | Promise<void>
 }) {
@@ -66,10 +69,10 @@ export function ResetTemporaryPasswordDialog({
     setFieldErrors({})
     setBanner(null)
     try {
-      await apiRequest(`/api/v1/users/${userId}/reset-password`, {
+      await apiRequest(endpoint ?? `/api/v1/users/${userId}/reset-password`, {
         method: 'POST',
         token: accessToken,
-        body: { temporary_password: temp, require_password_change: true },
+        body: endpoint ? { temporary_password: temp } : { temporary_password: temp, require_password_change: true },
       })
       await onDone(temp)
       onClose()
