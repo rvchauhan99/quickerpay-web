@@ -34,7 +34,7 @@ export default function NewBankerPage() {
   const [agentPayinBp, setAgentPayinBp] = useState(0)
   const [agentPayoutBp, setAgentPayoutBp] = useState(0)
   const [agents, setAgents] = useState<Array<{ id: string; username: string }>>([])
-  const [dailyDepositLimitMinor, setDailyDepositLimitMinor] = useState(0)
+  const [exposureLimitMinor, setExposureLimitMinor] = useState(0)
   const [minDepositMinor, setMinDepositMinor] = useState(0)
   const [maxDepositMinor, setMaxDepositMinor] = useState(0)
   const [minWithdrawalMinor, setMinWithdrawalMinor] = useState(0)
@@ -77,8 +77,8 @@ export default function NewBankerPage() {
     const nextErrors: Record<string, string> = {}
     const national = splitE164(mobile).national
     if (!national) nextErrors.mobile = `Required when creating a ${bankerLabel()}`
-    if (!dailyDepositLimitMinor || dailyDepositLimitMinor <= 0) {
-      nextErrors.daily_deposit_limit_minor = `Required when creating a ${bankerLabel()}`
+    if (!exposureLimitMinor || exposureLimitMinor <= 0) {
+      nextErrors.exposure_limit_minor = `Required when creating a ${bankerLabel()}`
     }
     if (!minDepositMinor || minDepositMinor <= 0) {
       nextErrors.min_deposit_minor = `Required when creating a ${bankerLabel()}`
@@ -114,7 +114,7 @@ export default function NewBankerPage() {
           require_password_change: true,
           role: 'BANKER',
           mobile: mobile.trim(),
-          daily_deposit_limit_minor: dailyDepositLimitMinor,
+          exposure_limit_minor: exposureLimitMinor,
           min_deposit_minor: minDepositMinor,
           max_deposit_minor: maxDepositMinor,
           min_withdrawal_minor: minWithdrawalMinor,
@@ -243,15 +243,15 @@ export default function NewBankerPage() {
               <RateInput id="payout" valueBp={payoutBp} onChangeBp={setPayoutBp} />
             </FormField>
             <FormField
-              label="Daily deposit limit"
+              label="Exposure limit"
               required
-              error={fieldErrors.daily_deposit_limit_minor}
-              hint="Max COMPLETED Pay-In volume per IST day"
+              error={fieldErrors.exposure_limit_minor}
+              hint="Money the banker may hold. Goes Offline at 75%."
             >
               <MoneyInput
-                id="daily-deposit-limit"
-                valueMinor={dailyDepositLimitMinor}
-                onChangeMinor={setDailyDepositLimitMinor}
+                id="exposure-limit"
+                valueMinor={exposureLimitMinor}
+                onChangeMinor={setExposureLimitMinor}
               />
             </FormField>
             <FormField
