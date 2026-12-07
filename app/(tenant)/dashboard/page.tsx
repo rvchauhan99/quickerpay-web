@@ -334,6 +334,71 @@ export default function DashboardPage() {
     </ChartCard>
   ) : null
 
+  if (user.role === 'MERCHANT') {
+    const cards = data.merchant
+    const money = (amount: number | undefined) => <MoneyDisplay amountMinor={amount ?? 0} />
+    const withCount = (card: { amount_minor: number; count: number } | undefined) => (
+      <span className="inline-flex items-baseline gap-1">
+        {money(card?.amount_minor)}
+        <span className="text-sm font-normal" style={{ color: 'var(--qp-text-muted)' }}>({card?.count ?? 0})</span>
+      </span>
+    )
+    const ledgerHref = canView('LEDGER') ? '/ledger' : undefined
+    return (
+      <AppShell title="Exchange Dashboard" role={user.role} menus={menus}>
+        <FilterBar
+          onApply={() => void load()}
+          onClear={() => void setFilters({ date_from: todayIsoIst(), date_to: todayIsoIst() })}
+          onReload={() => void load()}
+        >
+          <FormField label="Start Date">
+            <Input type="date" value={filters.date_from} onChange={(event) => void setFilters({ date_from: event.target.value })} />
+          </FormField>
+          <FormField label="End Date">
+            <Input type="date" value={filters.date_to} onChange={(event) => void setFilters({ date_to: event.target.value })} />
+          </FormField>
+        </FilterBar>
+        {error ? (
+          <div className="mb-qp-gap">
+            <ErrorAlert message={error} />
+          </div>
+        ) : null}
+        <div className="grid grid-cols-1 gap-qp-gap sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
+          <StatCard label="Total Pay-in" tone="success" href={payinHref(`status=COMPLETED&${range}`)}>
+            {money(cards?.payin_minor)}
+          </StatCard>
+          <StatCard label="Total Payout" tone="warning" href={payoutHref(`status=COMPLETED&${range}`)}>
+            {money(cards?.payout_minor)}
+          </StatCard>
+          <StatCard label="Total Payout Rejected" tone={problem(cards?.payout_rejected.amount_minor ?? 0)} href={payoutHref(`status=REJECTED&${range}`)}>
+            {withCount(cards?.payout_rejected)}
+          </StatCard>
+          <StatCard label="Total Refund" tone={problem(cards?.refund.amount_minor ?? 0)} href={payinHref(`status=REFUND&${range}`)}>
+            {withCount(cards?.refund)}
+          </StatCard>
+          <StatCard label="Net Payout" tone="warning" hint="Payout + payout charges">
+            {money(cards?.net_payout_minor)}
+          </StatCard>
+          <StatCard label="DMW" tone={balanceTone(cards?.dmw_minor ?? 0)} hint="Deposit minus withdrawal">
+            {money(cards?.dmw_minor)}
+          </StatCard>
+          <StatCard label="Pay-in Charges" tone="primary">
+            {money(cards?.payin_charges_minor)}
+          </StatCard>
+          <StatCard label="Payout Charges" tone="primary">
+            {money(cards?.payout_charges_minor)}
+          </StatCard>
+          <StatCard label="Day Closing" tone={balanceTone(cards?.day_closing_minor ?? 0)} hint="Balance at end of End Date" href={ledgerHref}>
+            {money(cards?.day_closing_minor)}
+          </StatCard>
+          <StatCard label="FIN Balance" tone={balanceTone(cards?.fin_balance_minor ?? 0)} hint="Live balance" href={ledgerHref}>
+            {money(cards?.fin_balance_minor)}
+          </StatCard>
+        </div>
+      </AppShell>
+    )
+  }
+
   return (
     <AppShell title={isAdmin ? 'Payment Gateway Overview' : ''} role={user.role} menus={menus}>
       <FilterBar
