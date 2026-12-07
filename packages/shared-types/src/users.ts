@@ -1,8 +1,9 @@
 /**
  * The Users module contract, docs/04_API_CONTRACT.md section 8.2.
  *
- * Rates are integer basis points, never a percentage. Banker daily deposit limit is
- * integer paise (`daily_deposit_limit_minor`); enforced on IST-day COMPLETED Pay-In volume.
+ * Rates are integer basis points, never a percentage. Banker exposure limit is
+ * integer paise (`exposure_limit_minor`): the Banker goes Offline at 75% exposure
+ * (money held = negative side of their Banker Ledger balance).
  * Per-txn deposit/withdrawal floors and ceilings (`min_*` / `max_*_minor`) gate gateway allocation.
  */
 
@@ -33,7 +34,7 @@ export interface UserListItem {
   mobile: string | null
   user_code: string | null
   /** Banker daily deposit ceiling in paise. Null for non-Banker roles. */
-  daily_deposit_limit_minor: number | null
+  exposure_limit_minor: number | null
   /** Banker inclusive gateway Pay-In floor (paise). Null for non-Banker. */
   min_deposit_minor: number | null
   /** Banker inclusive gateway Pay-In ceiling (paise). Null for non-Banker. */

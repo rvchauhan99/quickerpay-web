@@ -426,7 +426,7 @@ export function AppShell({
     }
   }, [role, accessToken])
 
-  const showDepositLimitStrip = Boolean(user?.daily_deposit_limit_reached)
+  const showExposureLimitStrip = Boolean(user?.exposure_limit_reached)
   const showCriciReconnectStrip = role === 'SUPER_ADMIN' && criciAlerts.length > 0
 
   const order = NAV_ORDER
@@ -771,7 +771,7 @@ export function AppShell({
           </div>
         ) : null}
 
-        {showDepositLimitStrip ? (
+        {showExposureLimitStrip ? (
           <div
             role="status"
             aria-live="polite"
@@ -782,7 +782,7 @@ export function AppShell({
               borderBottom: '1px solid var(--qp-border)',
             }}
           >
-            Daily deposit limit reached. All accounts are deactivated for today.
+            Exposure limit reached (75%). You are Offline and cannot go Online until you pay out or settle, or the limit is raised.
           </div>
         ) : null}
 

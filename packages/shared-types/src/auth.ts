@@ -52,10 +52,14 @@ export interface SessionUser {
    * changes password, the API allows only change-password, logout, me, and refresh.
    */
   require_password_change: boolean
-  /** Banker only; null for other roles. IST-day COMPLETED Pay-In cap. */
-  daily_deposit_limit_minor: number | null
-  daily_deposit_used_minor: number | null
-  daily_deposit_limit_reached: boolean
+  /** Banker only; null for other roles. Exposure cap in paise; Offline at 75% of it. */
+  exposure_limit_minor: number | null
+  /** Banker only: money held now (negative side of their Banker Ledger). Null for other roles. */
+  exposure_minor: number | null
+  /** Banker only: exposure at which they go Offline (75% of the limit). Null when no limit. */
+  exposure_threshold_minor: number | null
+  /** True while exposure ≥ 75% of the limit: forced Offline, Online blocked. */
+  exposure_limit_reached: boolean
 }
 
 export interface SessionTenant {

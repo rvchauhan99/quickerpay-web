@@ -40,7 +40,7 @@ export default function UserDetailPage() {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [mobile, setMobile] = useState('')
-  const [dailyDepositLimitMinor, setDailyDepositLimitMinor] = useState(0)
+  const [exposureLimitMinor, setExposureLimitMinor] = useState(0)
   const [minDepositMinor, setMinDepositMinor] = useState(0)
   const [maxDepositMinor, setMaxDepositMinor] = useState(0)
   const [minWithdrawalMinor, setMinWithdrawalMinor] = useState(0)
@@ -65,7 +65,7 @@ export default function UserDetailPage() {
     setDisplayName(next.display_name)
     setEmail(next.email ?? '')
     setMobile(next.mobile ?? '')
-    setDailyDepositLimitMinor(next.daily_deposit_limit_minor ?? 0)
+    setExposureLimitMinor(next.exposure_limit_minor ?? 0)
     setMinDepositMinor(next.min_deposit_minor ?? 0)
     setMaxDepositMinor(next.max_deposit_minor ?? 0)
     setMinWithdrawalMinor(next.min_withdrawal_minor ?? 0)
@@ -147,7 +147,7 @@ export default function UserDetailPage() {
           mobile: splitE164(mobile).national ? mobile.trim() : null,
           ...(canEditDepositLimit && detail?.role === 'BANKER'
             ? {
-                daily_deposit_limit_minor: dailyDepositLimitMinor,
+                exposure_limit_minor: exposureLimitMinor,
                 min_deposit_minor: minDepositMinor,
                 max_deposit_minor: maxDepositMinor,
                 min_withdrawal_minor: minWithdrawalMinor,
@@ -287,7 +287,7 @@ export default function UserDetailPage() {
             setDisplayName(detail.display_name)
             setEmail(detail.email ?? '')
             setMobile(detail.mobile ?? '')
-            setDailyDepositLimitMinor(detail.daily_deposit_limit_minor ?? 0)
+            setExposureLimitMinor(detail.exposure_limit_minor ?? 0)
             setMinDepositMinor(detail.min_deposit_minor ?? 0)
             setMaxDepositMinor(detail.max_deposit_minor ?? 0)
             setMinWithdrawalMinor(detail.min_withdrawal_minor ?? 0)
@@ -334,22 +334,22 @@ export default function UserDetailPage() {
               {detail.role === 'BANKER' ? (
                 <>
                   <FormField
-                    label="Daily deposit limit"
+                    label="Exposure limit"
                     required={canEditDepositLimit}
-                    error={fieldErrors.daily_deposit_limit_minor}
-                    hint="IST day COMPLETED Pay-In cap."
+                    error={fieldErrors.exposure_limit_minor}
+                    hint="Money the banker may hold. Goes Offline at 75%."
                   >
                     {canEditDepositLimit ? (
                       <MoneyInput
-                        id="user-daily-deposit-limit"
-                        valueMinor={dailyDepositLimitMinor}
-                        onChangeMinor={setDailyDepositLimitMinor}
-                        aria-label="Daily deposit limit"
+                        id="user-exposure-limit"
+                        valueMinor={exposureLimitMinor}
+                        onChangeMinor={setExposureLimitMinor}
+                        aria-label="Exposure limit"
                       />
                     ) : (
                       <div className="flex h-9 items-center rounded-lg px-3 text-sm font-medium" style={{ backgroundColor: 'var(--qp-primary-light)', color: 'var(--qp-primary-dark)' }}>
-                        {typeof detail.daily_deposit_limit_minor === 'number' ? (
-                          <MoneyDisplay amountMinor={detail.daily_deposit_limit_minor} />
+                        {typeof detail.exposure_limit_minor === 'number' ? (
+                          <MoneyDisplay amountMinor={detail.exposure_limit_minor} />
                         ) : (
                           '—'
                         )}
