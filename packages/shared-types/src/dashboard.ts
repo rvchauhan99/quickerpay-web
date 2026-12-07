@@ -69,6 +69,35 @@ export interface DashboardSummary {
   assigned_queue_depth: number
   processed_today: number
   commission_by_kind: DashboardKindCommission[]
+  /** Exchange Master portal cards. Present only for MERCHANT logins; null otherwise. */
+  merchant?: DashboardMerchantCards | null
+}
+
+/**
+ * Exchange Master dashboard. Date range applies to every card except `fin_balance_minor`
+ * (live) and `day_closing_minor` (balance as of the End Date's end; live when no End Date).
+ */
+export interface DashboardMerchantCards {
+  /** COMPLETED pay-ins (by completion time). */
+  payin_minor: number
+  /** COMPLETED pay-outs (by completion time). */
+  payout_minor: number
+  /** REJECTED pay-outs (by request time). No charges are taken on rejection. */
+  payout_rejected: DashboardCard
+  /** Refunded pay-ins (by request time). */
+  refund: DashboardCard
+  /** Merchant commission on pay-ins. */
+  payin_charges_minor: number
+  /** Merchant commission on pay-outs. */
+  payout_charges_minor: number
+  /** payout_minor + payout_charges_minor. */
+  net_payout_minor: number
+  /** Deposit minus Withdrawal: payin_minor − payout_minor. */
+  dmw_minor: number
+  /** Exchange position at the end of the End Date (same formula as fin_balance_minor). */
+  day_closing_minor: number
+  /** Live Exchange position (same as my_account_minor for MERCHANT). */
+  fin_balance_minor: number
 }
 
 /** Chart bucket size for `GET /dashboard/insights`. One-day ranges use HOUR. */
