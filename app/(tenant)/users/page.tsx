@@ -26,6 +26,7 @@ import { ModuleMultiSelect } from '@/components/forms/ModuleMultiSelect'
 import { apiListRequest, apiRequest, ApiClientError } from '@/lib/api'
 import { hasMenu } from '@/lib/session'
 import { useTenantScreen } from '@/lib/useTenantScreen'
+import { MerchantUsersPanel } from '@/components/merchant-users/MerchantUsersPanel'
 
 /** Staff roles on User Management — Bankers live on Banker Master. */
 const STAFF_FILTER_ROLES = ['ADMIN', 'OPERATOR', 'AUDITOR'] as const
@@ -93,11 +94,20 @@ export default function UsersPage() {
   }, [filters.page, filters.page_size, filters.role, filters.status, filters.q, isSuperAdmin])
 
   useEffect(() => {
-    if (ready && allowed) void load()
-  }, [ready, allowed, load])
+    // Exchange Master Owner uses MerchantUsersPanel (own Staff), not the staff Users list.
+    if (ready && allowed && user?.role !== 'MERCHANT') void load()
+  }, [ready, allowed, load, user?.role])
 
   if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
   if (!allowed) return Forbidden
+
+  if (user.role === 'MERCHANT') {
+    return (
+      <AppShell title="Users" role={user.role} menus={menus}>
+        {accessToken ? <MerchantUsersPanel apiBase="/api/v1/merchant-portal/users" accessToken={accessToken} /> : null}
+      </AppShell>
+    )
+  }
 
   const handleCloseCreate = () => {
     setCreating(false)

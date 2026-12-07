@@ -3,6 +3,7 @@
  * Rates are integer basis points named `_bp`.
  */
 
+import type { MenuGrant } from './auth'
 import type { MerchantStatus, RateKind } from './domain'
 
 export type BankBankerMode = 'ALL' | 'SELECTED'
@@ -59,6 +60,25 @@ export interface MerchantDetail extends MerchantListItem {
   agent_username: string | null
   /** Open agent brokerage rates for this Exchange (empty when no Agent). */
   agent_rates: MerchantRate[]
+}
+
+/** One portal login of an Exchange Master: the Owner, or a Staff login the Owner manages. */
+export interface MerchantUserItem {
+  id: string
+  username: string
+  display_name: string
+  is_owner: boolean
+  status: 'ACTIVE' | 'DISABLED' | 'SUSPENDED'
+  menus: MenuGrant[]
+  last_login_at: string | null
+  created_at: string
+}
+
+/** Result of creating a Staff login or resetting its password: the temporary password, shown once. */
+export interface MerchantUserPasswordResult {
+  user: MerchantUserItem
+  temporary_password: string
+  require_password_change: true
 }
 
 export interface MerchantPortalEnableResult {

@@ -66,6 +66,8 @@ const MERCHANT_CEILING: MenuCeiling = {
   LEDGER: VIEW_EXPORT,
   /** Own-leg Hawala list (UI: Inter Transfer). */
   HAWALA: VIEW_EXPORT,
+  /** Owner login only: manage the merchant's Staff logins. Never granted to Staff. */
+  USERS: WORK,
 }
 
 /** Agent: read-only across Exchanges where merchants.agent_user_id = me. */
@@ -112,7 +114,8 @@ export function canAssignPayoutBanker(role: UserRole | undefined): boolean {
   return role === 'SUPER_ADMIN' || role === 'ADMIN'
 }
 
-export const MERCHANT_PORTAL_MENUS: readonly MenuCode[] = [
+/** Menus a merchant Staff login may hold (every portal menu except USERS). */
+export const MERCHANT_STAFF_MENUS: readonly MenuCode[] = [
   'DASHBOARD',
   'PAYIN',
   'PAYOUT',
@@ -120,6 +123,9 @@ export const MERCHANT_PORTAL_MENUS: readonly MenuCode[] = [
   'LEDGER',
   'HAWALA',
 ] as const
+
+/** Menus the merchant Owner login holds: every Staff menu plus USERS. */
+export const MERCHANT_PORTAL_MENUS: readonly MenuCode[] = [...MERCHANT_STAFF_MENUS, 'USERS'] as const
 
 export function roleAllows(role: UserRole, menu: MenuCode, action: MenuAction): boolean {
   return CEILINGS[role][menu]?.includes(action) ?? false
