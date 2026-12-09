@@ -47,13 +47,13 @@ export function FilterBar({
         }}
       >
         {open ? (
-          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
+          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
             {children}
           </div>
         ) : (
           <p className="flex-1 self-center text-[13px] text-qp-subtle">Filters hidden</p>
         )}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2 xl:flex-nowrap">
           <Button type="submit" size="md" icon={<SearchIcon />}>
             Apply
           </Button>
@@ -222,6 +222,8 @@ export type DataTableColumn = {
   align?: 'left' | 'right' | 'center'
   nowrap?: boolean
   width?: string
+  /** Pin the column to the right edge while the table scrolls sideways (row actions). */
+  sticky?: 'right'
 }
 
 function cellClass(col: DataTableColumn): string {
@@ -229,6 +231,7 @@ function cellClass(col: DataTableColumn): string {
     'qp-tabular',
     col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : '',
     col.nowrap ? 'qp-cell-nowrap' : '',
+    col.sticky === 'right' ? 'qp-cell-sticky-right' : '',
   ].join(' ')
 }
 
@@ -299,7 +302,12 @@ export function DataTable({
                 <th
                   key={col.key}
                   scope="col"
-                  className={col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : undefined}
+                  className={
+                    [
+                      col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : '',
+                      col.sticky === 'right' ? 'qp-cell-sticky-right' : '',
+                    ].join(' ').trim() || undefined
+                  }
                   style={col.width ? { width: col.width } : undefined}
                 >
                   {col.heading}

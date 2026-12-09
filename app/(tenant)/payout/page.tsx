@@ -57,6 +57,8 @@ export default function PayoutPage() {
     page: parseAsInteger.withDefault(1),
     page_size: parseAsInteger.withDefault(10),
   })
+  /** The pending queue hides Action Time and Reason: those only carry values once a row is actioned. */
+  const isPendingView = filters.status === 'INITIATE'
   const [rows, setRows] = useState<PayoutListItem[]>([])
   const [pagination, setPagination] = useState<Pagination | null>(null)
   const [, setError] = useState<string | null>(null)
@@ -630,7 +632,13 @@ export default function PayoutPage() {
             ...(isMerchant ? [{ key: 'assignment', heading: 'ASSIGNMENT' }] : []),
             { key: 'bank', heading: 'BANK DETAILS' },
             { key: 'status', heading: 'STATUS' },
-            { key: 'actions', heading: 'ACTION' },
+            ...(isPendingView
+              ? []
+              : [
+                  { key: 'actionTime', heading: 'ACTION TIME', nowrap: true },
+                  { key: 'reason', heading: 'REASON' },
+                ]),
+            { key: 'actions', heading: 'ACTION', nowrap: true, sticky: 'right' as const },
           ]}
           rows={rows.map((row) => ({
             ...(canAssignRows
@@ -684,6 +692,8 @@ export default function PayoutPage() {
               : {}),
             bank: <PayoutBankDetailsCell row={row} />,
             status: <StatusBadge status={row.status} />,
+            actionTime: formatDateTimeIst(row.action_at),
+            reason: row.status === 'REJECTED' && row.failure_reason ? row.failure_reason : '—',
             actions: (
               <span className="flex flex-wrap items-center gap-1">
                 <IconButton href={`/payout/${row.id}`} icon={<Eye size={15} strokeWidth={1.75} />} tooltip="View details" />
