@@ -9,7 +9,6 @@ import type {
   DashboardSummary,
   MenuCode,
   MerchantListItem,
-  UpiAccountListItem,
   UserListItem,
 } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
@@ -135,7 +134,6 @@ export default function DashboardPage() {
     banker_user_id: parseAsString.withDefault(''),
     merchant_id: parseAsString.withDefault(''),
     bank_account_id: parseAsString.withDefault(''),
-    upi_account_id: parseAsString.withDefault(''),
   })
   const [data, setData] = useState<DashboardSummary>(EMPTY)
   const [insights, setInsights] = useState<DashboardInsights>(EMPTY_INSIGHTS)
@@ -146,7 +144,6 @@ export default function DashboardPage() {
   const [admins, setAdmins] = useState<UserListItem[]>([])
   const [merchants, setMerchants] = useState<MerchantListItem[]>([])
   const [banks, setBanks] = useState<BankAccountListItem[]>([])
-  const [upis, setUpis] = useState<UpiAccountListItem[]>([])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -158,7 +155,6 @@ export default function DashboardPage() {
     if (filters.banker_user_id) query.set('banker_user_id', filters.banker_user_id)
     if (filters.merchant_id) query.set('merchant_id', filters.merchant_id)
     if (filters.bank_account_id) query.set('bank_account_id', filters.bank_account_id)
-    if (filters.upi_account_id) query.set('upi_account_id', filters.upi_account_id)
     const [summaryResult, insightsResult] = await Promise.allSettled([
       apiRequest<DashboardSummary>(`/api/v1/dashboard/summary?${query}`),
       apiRequest<DashboardInsights>(`/api/v1/dashboard/insights?${query}`),
@@ -171,7 +167,7 @@ export default function DashboardPage() {
       setInsightsError(errorText(insightsResult.reason, 'Could not load charts'))
     }
     setLoading(false)
-  }, [filters.date_from, filters.date_to, filters.banker_user_id, filters.merchant_id, filters.bank_account_id, filters.upi_account_id])
+  }, [filters.date_from, filters.date_to, filters.banker_user_id, filters.merchant_id, filters.bank_account_id])
 
   useEffect(() => {
     if (ready && allowed) void load()
@@ -200,17 +196,11 @@ export default function DashboardPage() {
               () => ({ items: [] as BankAccountListItem[] }),
             )
           : Promise.resolve({ items: [] as BankAccountListItem[] }),
-        isSuperAdmin
-          ? apiListRequest<UpiAccountListItem>('/api/v1/upi-accounts?page_size=100', { token: accessToken }).catch(() => ({
-              items: [] as UpiAccountListItem[],
-            }))
-          : Promise.resolve({ items: [] as UpiAccountListItem[] }),
       ])
-        .then(([adminRows, merchantRows, bankRows, upiRows]) => {
+        .then(([adminRows, merchantRows, bankRows]) => {
           setAdmins(adminRows.items)
           setMerchants(merchantRows.items)
           setBanks(bankRows.items)
-          setUpis(upiRows.items)
         })
         .catch(() => {
           // Per-request catches above should absorb failures; keep the shell usable.
@@ -410,7 +400,6 @@ export default function DashboardPage() {
             banker_user_id: '',
             merchant_id: '',
             bank_account_id: '',
-            upi_account_id: '',
           })
         }
         onReload={() => void load()}
@@ -464,18 +453,6 @@ export default function DashboardPage() {
                 <option value="">All Banks</option>
                 {banks.map((row) => (
                   <option key={row.id} value={row.id}>{row.label}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="UPI">
-              <Select
-                aria-label="UPI"
-                value={filters.upi_account_id}
-                onChange={(event) => void setFilters({ upi_account_id: event.target.value })}
-              >
-                <option value="">All UPIs</option>
-                {upis.map((row) => (
-                  <option key={row.id} value={row.id}>{row.upi_address}</option>
                 ))}
               </Select>
             </FormField>

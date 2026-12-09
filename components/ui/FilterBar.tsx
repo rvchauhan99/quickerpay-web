@@ -47,13 +47,13 @@ export function FilterBar({
         }}
       >
         {open ? (
-          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
+          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
             {children}
           </div>
         ) : (
           <p className="flex-1 self-center text-[13px] text-qp-subtle">Filters hidden</p>
         )}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2 xl:flex-nowrap">
           <Button type="submit" size="md" icon={<SearchIcon />}>
             Apply
           </Button>
