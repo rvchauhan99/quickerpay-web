@@ -56,7 +56,7 @@ export function BankAdminsFormSection({
           <p className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>
             Select at least one {bankerLabel()}, or choose All {bankerLabel({ plural: true })}.
           </p>
-          <ul className="max-h-48 space-y-1 overflow-y-auto rounded-lg border p-2" style={{ borderColor: 'var(--qp-border)', backgroundColor: '#fff' }}>
+          <ul className="max-h-48 space-y-1 overflow-y-auto rounded-lg border p-2" style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-card)' }}>
             {admins.length === 0 ? (
               <li className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>
                 No ACTIVE {bankerLabel({ plural: true })} available

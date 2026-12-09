@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClassName } from '@/components/ui/Button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type {
@@ -12,7 +13,7 @@ import type {
 } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, FilterBar, StatusBadge, TableSkeleton, EmptyState, ExportButton } from '@/components/ui/FilterBar'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { IconButton } from '@/components/ui/IconButton'
@@ -180,7 +181,7 @@ export default function BanksPage() {
     ? [{ id: user.id, username: user.username }, ...admins.filter((row) => row.id !== user.id)]
     : admins
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const handleFormChange = (patch: Partial<BankFormState>) => {
@@ -852,14 +853,14 @@ export default function BanksPage() {
           }}
           expandedRowKey={merchantLinksFor}
           renderExpandedRow={() => (
-            <div className="rounded border border-zinc-200 bg-white p-2">
+            <div className="rounded border border-qp-border bg-qp-card p-2">
               <div className="mb-1 flex justify-between text-xs">
                 <p>
                   {merchantLabel()} status — {merchantLinksBankLabel} (bank Active if any {merchantLabel().toLowerCase()} is enabled)
                 </p>
                 <button
                   type="button"
-                  className="underline"
+                  className="font-semibold text-qp-primary underline-offset-2 hover:underline"
                   onClick={() => {
                     setMerchantLinksFor(null)
                     setMerchantLinks([])
@@ -889,7 +890,7 @@ export default function BanksPage() {
                     status: <StatusBadge status={link.status} />,
                     allowed: link.allowed ? 'Yes' : 'No',
                     action: !link.allowed ? (
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-[11px] text-qp-subtle">
                         Not linked — Super Admin must add this {bankerLabel()} on the {merchantLabel().toLowerCase()}&apos;s Deposit Managed By.
                       </span>
                     ) : canEdit ? (
@@ -1007,10 +1008,10 @@ export default function BanksPage() {
         />
       )}
       {historyFor ? (
-        <div className="mt-2 rounded border border-zinc-200 bg-white p-2">
+        <div className="mt-2 rounded border border-qp-border bg-qp-card p-2">
           <div className="mb-1 flex justify-between text-xs">
             <p>History — {historyFor}</p>
-            <button type="button" className="underline" onClick={() => setHistoryFor(null)}>Close</button>
+            <button type="button" className="font-semibold text-qp-primary underline-offset-2 hover:underline" onClick={() => setHistoryFor(null)}>Close</button>
           </div>
           <DataTable
             columns={[
@@ -1049,8 +1050,7 @@ export default function BanksPage() {
             <>
               <button
                 type="button"
-                className="inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium"
-                style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+                className={buttonClassName('secondary')}
                 onClick={() => {
                   setOtpChallenge(null)
                   setOtpCode('')
@@ -1060,8 +1060,7 @@ export default function BanksPage() {
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium disabled:opacity-60"
-                style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+                className={buttonClassName('secondary')}
                 disabled={otpSending || submitting === 'otp-confirm'}
                 onClick={() => void handleResendOtp()}
               >
@@ -1069,8 +1068,7 @@ export default function BanksPage() {
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-60"
-                style={{ backgroundColor: 'var(--qp-primary)' }}
+                className={buttonClassName('primary')}
                 disabled={submitting === 'otp-confirm' || otpSending}
                 onClick={() => void handleConfirmOtp()}
               >

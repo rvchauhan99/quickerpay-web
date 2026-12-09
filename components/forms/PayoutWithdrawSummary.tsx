@@ -130,7 +130,7 @@ export function PayoutWithdrawSummary({
           style={{
             borderColor: 'var(--qp-border)',
             color: 'var(--qp-text-secondary)',
-            backgroundColor: '#fff',
+            backgroundColor: 'var(--qp-card)',
           }}
           aria-label="Copy all bank details"
         >

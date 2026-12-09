@@ -13,6 +13,7 @@ import { apiRequest, ApiClientError } from '@/lib/api'
 import { agentLabel } from '@/lib/labels'
 import { hasMenu } from '@/lib/session'
 import { useTenantScreen } from '@/lib/useTenantScreen'
+import { PageLoading } from '@/components/ui/PageHeader'
 
 export default function NewAgentPage() {
   const router = useRouter()
@@ -31,7 +32,7 @@ export default function NewAgentPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!canCreate) return Forbidden
 
   const handleSubmit = async () => {

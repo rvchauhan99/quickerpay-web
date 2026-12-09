@@ -12,7 +12,7 @@ import type {
 import { PAYOUT_STATUSES } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormShell } from '@/components/forms/FormShell'
 import { FormSection } from '@/components/forms/FormSection'
@@ -221,7 +221,7 @@ export default function PayoutPage() {
   const { isSuperAdmin, canFilterMerchants, admins, merchants: directoryMerchants } = useSuperAdminDirectory(accessToken, user?.role)
   const showPanelUsername = canSeeOwnPanelUsernames(user?.role)
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const createMerchants = merchants.length > 0 ? merchants : directoryMerchants.filter((row) => row.status === 'ACTIVE')
@@ -360,11 +360,11 @@ export default function PayoutPage() {
         </div>
       ) : null}
       {pendingOnPage1 > 0 && filters.page > 1 ? (
-        <div className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="mb-2 rounded border border-[var(--qp-warning-border)] bg-qp-warning-bg px-3 py-2 text-sm text-qp-warning">
           {pendingOnPage1} new pay-out{pendingOnPage1 === 1 ? '' : 's'} on page 1.{' '}
           <button
             type="button"
-            className="underline"
+            className="font-semibold text-qp-primary underline-offset-2 hover:underline"
             onClick={() => void setFilters({ page: 1 })}
             aria-label="Go to page 1"
           >

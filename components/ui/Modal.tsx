@@ -39,37 +39,28 @@ export function Modal({
   return (
     <div
       className="fixed inset-0 z-50 overflow-y-auto overscroll-contain p-3 sm:p-4"
-      style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+      style={{ backgroundColor: 'var(--qp-overlay)' }}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel ?? title}
     >
       <div className="flex min-h-[calc(100dvh-1.5rem)] items-center justify-center sm:min-h-[calc(100dvh-2rem)]">
         <div
-          className={`flex w-full ${SIZE_MAX_WIDTH[size]} max-h-[calc(100dvh-1.5rem)] min-h-0 flex-col overflow-hidden rounded-qp-card border sm:max-h-[calc(100dvh-2rem)]`}
-          style={{
-            backgroundColor: 'var(--qp-card)',
-            borderColor: 'var(--qp-border)',
-            boxShadow: 'var(--qp-shadow-lg)',
-          }}
+          className={`flex w-full ${SIZE_MAX_WIDTH[size]} max-h-[calc(100dvh-1.5rem)] min-h-0 flex-col overflow-hidden rounded-[15px] border border-qp-border bg-qp-card sm:max-h-[calc(100dvh-2rem)]`}
+          style={{ boxShadow: 'var(--qp-shadow-lg)' }}
         >
-          <div className="shrink-0 border-b px-4 py-2.5" style={{ borderColor: 'var(--qp-border)' }}>
-            <h3 className="text-[13px] font-semibold" style={{ color: 'var(--qp-text-primary)' }}>
-              {title}
-            </h3>
+          <div className="shrink-0 border-b border-[var(--qp-row-border)] px-5 py-4">
+            <h3 className="text-base font-semibold text-qp-ink">{title}</h3>
           </div>
           <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
             style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
             tabIndex={0}
             aria-label={`${ariaLabel ?? title} content`}
           >
             {children}
           </div>
-          <div
-            className="flex shrink-0 justify-end gap-1.5 border-t px-4 py-2.5"
-            style={{ borderColor: 'var(--qp-border)' }}
-          >
+          <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--qp-row-border)] bg-[var(--qp-th-bg)] px-5 py-3.5">
             {footer}
           </div>
         </div>

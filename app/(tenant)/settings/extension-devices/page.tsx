@@ -17,6 +17,7 @@ import { formatDateTimeIst } from '@/lib/datetime'
 import { isLabConsole } from '@/lib/lab'
 import { hasMenu, useSession } from '@/lib/session'
 import { useRouter } from 'next/navigation'
+import { PageLoading } from '@/components/ui/PageHeader'
 
 export default function ExtensionDevicesPage() {
   const router = useRouter()
@@ -81,12 +82,12 @@ export default function ExtensionDevicesPage() {
     await load()
   }
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return <ForbiddenPage permission="SETTINGS.can_view or UTR.can_view" />
 
   return (
     <AppShell title="Extension devices" role={user.role} menus={menus}>
-      <p className="mb-2 text-xs text-zinc-600">
+      <p className="mb-2 text-xs text-qp-ink-2">
         Enrol a device from the Chrome extension popup. The device token is shown once there and is never stored in this screen.
         {isLabConsole() ? (
           <>
@@ -125,7 +126,7 @@ export default function ExtensionDevicesPage() {
           </Select>
         </FormField>
       </FilterBar>
-      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-qp-danger">{error}</p> : null}
       {loading ? (
         <TableSkeleton />
       ) : (

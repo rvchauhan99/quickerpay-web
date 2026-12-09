@@ -9,7 +9,7 @@ import { offerableMenus } from '@/lib/menus'
 import { roleLabel } from '@/lib/labels'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { ExportButton, FilterBar, StatusBadge, TableSkeleton, DataTable, EmptyState } from '@/components/ui/FilterBar'
 import { FormGrid } from '@/components/forms/FormGrid'
 import { FormSection } from '@/components/forms/FormSection'
@@ -98,7 +98,7 @@ export default function UsersPage() {
     if (ready && allowed && user?.role !== 'MERCHANT') void load()
   }, [ready, allowed, load, user?.role])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   if (user.role === 'MERCHANT') {
@@ -227,6 +227,17 @@ export default function UsersPage() {
   return (
     <AppShell title="User Management" role={user.role} menus={menus}>
       <PageHeader
+        meta={
+          isSuperAdmin ? (
+            <>
+              Staff accounts (Admin, Operator, Auditor). Bankers are managed under{' '}
+              <Link href="/bankers" className="font-semibold text-qp-primary underline-offset-2 hover:underline">
+                Banker Master
+              </Link>
+              .
+            </>
+          ) : undefined
+        }
         action={
           hasMenu(menus, 'USERS', 'can_create') ? (
             isBanker ? (
@@ -243,15 +254,6 @@ export default function UsersPage() {
           ) : null
         }
       />
-      {isSuperAdmin ? (
-        <p className="mb-2 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-          Staff accounts (Admin, Operator, Auditor). Bankers are managed under{' '}
-          <Link href="/bankers" className="font-medium underline underline-offset-2" style={{ color: 'var(--qp-primary)' }}>
-            Banker Master
-          </Link>
-          .
-        </p>
-      ) : null}
       <FilterBar
         onApply={() => void load()}
         onClear={() => void setFilters({ role: '', status: '', q: '', page: 1 })}

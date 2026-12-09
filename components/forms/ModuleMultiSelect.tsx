@@ -40,7 +40,7 @@ export function ModuleMultiSelect(props: {
             className="qp-menu-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150"
             style={{
               backgroundColor: on ? 'var(--qp-primary)' : 'var(--qp-card)',
-              color: on ? '#ffffff' : 'var(--qp-text-secondary)',
+              color: on ? 'var(--qp-card)' : 'var(--qp-text-secondary)',
               border: `1px solid ${on ? 'var(--qp-primary)' : 'var(--qp-border)'}`,
               boxShadow: on ? '0 1px 3px 0 rgba(37, 99, 235, 0.2)' : 'none',
             }}

@@ -48,7 +48,7 @@ export function PayoutUpiQr({
         .join(' ')}
       style={{
         borderColor: 'var(--qp-border)',
-        backgroundColor: '#fff',
+        backgroundColor: 'var(--qp-card)',
         boxShadow: 'var(--qp-shadow-sm)',
       }}
       aria-label="UPI payment QR"

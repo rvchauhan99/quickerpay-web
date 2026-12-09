@@ -6,7 +6,7 @@ import type { MerchantDetail, MerchantListItem, Pagination } from '@quickerpay/s
 import { MERCHANT_STATUSES } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DataTable, EmptyState, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { IconButton } from '@/components/ui/IconButton'
@@ -67,7 +67,7 @@ export default function MerchantsPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const handleSuspend = async () => {

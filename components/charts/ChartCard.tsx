@@ -46,33 +46,31 @@ export function ChartCard({
 
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-qp-card border ${className}`}
-      style={{ backgroundColor: 'var(--qp-card)', borderColor: 'var(--qp-border)', boxShadow: 'var(--qp-shadow-sm)' }}
+      className={`flex min-w-0 flex-col overflow-hidden rounded-[17px] border border-qp-border bg-qp-card ${className}`}
       aria-label={title}
     >
       <header
-        className="flex min-h-[34px] flex-wrap items-center justify-between gap-2 border-b px-qp-card py-1.5"
-        style={{ borderColor: 'var(--qp-border)' }}
+        className="flex min-h-[56px] flex-wrap items-center justify-between gap-2 border-b border-[var(--qp-row-border)] px-5 py-3.5"
       >
         <div className="min-w-0">
-          <h2 className="truncate text-[12.5px] font-semibold" style={{ color: 'var(--qp-text-primary)' }}>{title}</h2>
+          <h2 className="truncate text-base font-bold tracking-[-0.01em] text-qp-ink">{title}</h2>
           {subtitle ? (
-            <p className="truncate text-[10.5px]" style={{ color: 'var(--qp-text-muted)' }}>{subtitle}</p>
+            <p className="mt-0.5 truncate text-xs text-qp-subtle">{subtitle}</p>
           ) : null}
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
       </header>
-      <div className="min-h-0 flex-1 px-qp-card py-2">{body}</div>
+      <div className="min-h-0 flex-1 px-5 py-4">{body}</div>
     </section>
   )
 }
 
 export function ChartLegend({ items }: { items: ReadonlyArray<{ label: string; color: string }> }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px]" style={{ color: 'var(--qp-text-secondary)' }}>
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium text-qp-subtle">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+          <span className="inline-block h-[9px] w-[9px] rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
           {item.label}
         </li>
       ))}
@@ -95,8 +93,7 @@ export function SegmentedToggle<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-qp border p-px"
-      style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-surface)' }}
+      className="inline-flex rounded-[9px] border border-qp-border bg-qp-muted p-0.5"
     >
       {options.map((option) => {
         const active = option.id === value
@@ -107,7 +104,7 @@ export function SegmentedToggle<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(option.id)}
-            className="h-6 rounded-[5px] px-2 text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--qp-primary)]"
+            className="h-7 rounded-[7px] px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]"
             style={{
               backgroundColor: active ? 'var(--qp-card)' : 'transparent',
               color: active ? 'var(--qp-text-primary)' : 'var(--qp-text-muted)',

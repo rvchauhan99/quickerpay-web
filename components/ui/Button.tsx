@@ -6,27 +6,27 @@ export type ButtonSize = 'sm' | 'md'
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-[var(--qp-primary)] text-white font-semibold hover:bg-[var(--qp-primary-dark)]',
+    'border border-transparent bg-[var(--qp-primary)] text-white hover:bg-[var(--qp-primary-dark)]',
   secondary:
-    'border border-[var(--qp-border)] bg-[var(--qp-card)] text-[var(--qp-text-secondary)] font-medium hover:bg-[var(--qp-surface)] hover:text-[var(--qp-text-primary)]',
+    'border border-transparent bg-[var(--qp-btn-secondary-bg)] text-[var(--qp-btn-secondary-text)] hover:bg-[var(--qp-btn-secondary-hover)]',
   danger:
-    'border border-transparent bg-[var(--qp-danger)] text-white font-semibold hover:brightness-95',
+    'border border-transparent bg-[var(--qp-danger)] text-white hover:brightness-95',
   success:
-    'border border-transparent bg-[var(--qp-success)] text-white font-semibold hover:brightness-95',
+    'border border-transparent bg-[var(--qp-export)] text-white hover:bg-[var(--qp-export-dark)]',
   ghost:
-    'border border-transparent bg-transparent text-[var(--qp-text-secondary)] font-medium hover:bg-[var(--qp-surface)] hover:text-[var(--qp-text-primary)]',
+    'border border-transparent bg-transparent text-[var(--qp-text-secondary)] hover:bg-[var(--qp-muted-bg)] hover:text-[var(--qp-text-primary)]',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-qp-ctl-sm gap-1 px-2 text-[11.5px]',
-  md: 'h-qp-ctl gap-1.5 px-3 text-[12.5px]',
+  sm: 'h-qp-ctl-sm gap-1.5 px-3 text-xs',
+  md: 'h-qp-ctl gap-2 px-4 text-[13px]',
 }
 
 export function buttonClassName(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className = ''): string {
   return [
-    'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-qp transition-colors duration-150',
-    'disabled:cursor-not-allowed disabled:opacity-60',
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--qp-primary)]',
+    'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-qp font-semibold transition-colors duration-150',
+    'disabled:cursor-not-allowed disabled:opacity-55',
+    'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,

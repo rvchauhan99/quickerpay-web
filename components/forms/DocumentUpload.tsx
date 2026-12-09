@@ -265,7 +265,7 @@ export function DocumentUpload({
             disabled={disabled}
             onClick={() => applyFile(null)}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-60"
-            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
             aria-label="Remove attachment"
           >
             <X size={16} strokeWidth={2} />
@@ -341,7 +341,7 @@ export function DocumentUpload({
                 style={{
                   borderColor: 'var(--qp-border)',
                   color: 'var(--qp-text-secondary)',
-                  backgroundColor: '#fff',
+                  backgroundColor: 'var(--qp-card)',
                 }}
                 aria-label="Take photo"
               >
@@ -383,7 +383,7 @@ export function DocumentUpload({
             </p>
             <div
               className="mb-3 overflow-hidden rounded-xl"
-              style={{ backgroundColor: '#0f172a', aspectRatio: '4 / 3' }}
+              style={{ backgroundColor: 'var(--qp-text-primary)', aspectRatio: '4 / 3' }}
             >
               <video ref={videoRef} className="h-full w-full object-cover" playsInline muted autoPlay />
             </div>
@@ -397,7 +397,7 @@ export function DocumentUpload({
                 type="button"
                 onClick={closeCamera}
                 className="inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium"
-                style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+                style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
               >
                 Cancel
               </button>

@@ -5,7 +5,7 @@ import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs'
 import type { ReportRun, ReportType } from '@quickerpay/shared-types'
 import { REPORT_TYPES } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, TableSkeleton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
 import { Select } from '@/components/forms/Select'
@@ -64,7 +64,7 @@ export default function ReportsPage() {
 
   const { isSuperAdmin, admins, merchants } = useSuperAdminDirectory(accessToken, user?.role)
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (
@@ -134,7 +134,7 @@ export default function ReportsPage() {
             <div className="flex h-10 items-center px-1">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-zinc-300 text-teal-600 focus:ring-teal-600"
+                className="h-4 w-4 rounded border-qp-border text-qp-primary focus:ring-[var(--qp-primary-ring)]"
                 checked={filters.show_deleted_unclaimed}
                 onChange={(event) => void setFilters({ show_deleted_unclaimed: event.target.checked })}
                 aria-label="Show deleted unclaimed"

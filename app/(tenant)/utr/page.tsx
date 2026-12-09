@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClassName } from '@/components/ui/Button'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type {
@@ -33,6 +34,7 @@ import { hasMenu } from '@/lib/session'
 import { SuperAdminDirectoryFilters, useSuperAdminDirectory } from '@/lib/useDirectory'
 import { useTenantScreen } from '@/lib/useTenantScreen'
 import { useQueueSync } from '@/lib/live/useQueueSync'
+import { PageHeader, PageLoading, PrimaryButton } from '@/components/ui/PageHeader'
 
 export default function UtrPage() {
   const { ready, user, menus, accessToken, allowed, Forbidden } = useTenantScreen('UTR')
@@ -187,7 +189,7 @@ export default function UtrPage() {
     return upis.filter((upi) => upi.owner_user_id === ownerUserId && upi.status === 'ACTIVE')
   }, [createBankerId, isBanker, upis, user])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const canRelease =
@@ -285,27 +287,23 @@ export default function UtrPage() {
 
   return (
     <AppShell title="Banker UTR Entries" role={user.role} menus={menus}>
-      <p className="mb-2 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-        Bank-proof UTR rows come from the extension (BOT) or Manual Add. Matching runs auto-accept when
-        gates pass (including UTR+amount Banker reassign fallback).
-      </p>
-      {canCreate && !creating ? (
-        <div className="mb-2 flex justify-end">
-          <button
-            type="button"
-            className="rounded px-3 py-1.5 text-xs font-medium text-white"
-            style={{ backgroundColor: 'var(--qp-accent)' }}
-            onClick={() => {
-              setCreating(true)
-              setCreateBankerId(isBanker ? user.id : '')
-              setCreateUpiId('')
-              setCreateError(null)
-            }}
-          >
-            Add Entry
-          </button>
-        </div>
-      ) : null}
+      <PageHeader
+        subtitle="Bank-proof UTR rows come from the extension (BOT) or Manual Add. Matching runs auto-accept when gates pass (including UTR+amount Banker reassign fallback)."
+        action={
+          canCreate && !creating ? (
+            <PrimaryButton
+              onClick={() => {
+                setCreating(true)
+                setCreateBankerId(isBanker ? user.id : '')
+                setCreateUpiId('')
+                setCreateError(null)
+              }}
+            >
+              Add Entry
+            </PrimaryButton>
+          ) : null
+        }
+      />
       {canCreate && creating ? (
         <div className="mb-qp-gap">
           <FormShell
@@ -375,13 +373,13 @@ export default function UtrPage() {
         </div>
       ) : null}
       {unclaimedBanner ? (
-        <div className="mb-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <div className="mb-2 rounded border border-[var(--qp-warning-border)] bg-qp-warning-bg px-3 py-2 text-sm text-qp-warning">
           {unclaimedBanner.count} unclaimed UTR{unclaimedBanner.count === 1 ? '' : 's'} (
           <MoneyDisplay amountMinor={unclaimedBanner.amount_minor} />
           ). Release, then Allocate Exchange (or Manual Accept on Pay-In).{' '}
           <button
             type="button"
-            className="underline"
+            className="font-semibold text-qp-primary underline-offset-2 hover:underline"
             onClick={() => void setFilters({ status: 'UNCLAIMED', page: 1 })}
             aria-label="Filter unclaimed UTRs"
           >
@@ -390,11 +388,11 @@ export default function UtrPage() {
         </div>
       ) : null}
       {pendingOnPage1 > 0 && filters.page > 1 ? (
-        <div className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="mb-2 rounded border border-[var(--qp-warning-border)] bg-qp-warning-bg px-3 py-2 text-sm text-qp-warning">
           {pendingOnPage1} new UTR entr{pendingOnPage1 === 1 ? 'y' : 'ies'} on page 1.{' '}
           <button
             type="button"
-            className="underline"
+            className="font-semibold text-qp-primary underline-offset-2 hover:underline"
             onClick={() => void setFilters({ page: 1 })}
             aria-label="Go to page 1"
           >
@@ -499,7 +497,7 @@ export default function UtrPage() {
               <span className="flex flex-col gap-0.5">
                 <StatusBadge status={row.status} />
                 {row.status === 'UNCLAIMED' && row.released_at ? (
-                  <span className="text-[10px] text-zinc-500">Released — Allocate Exchange or Manual Accept</span>
+                  <span className="text-[10px] text-qp-subtle">Released — Allocate Exchange or Manual Accept</span>
                 ) : null}
               </span>
             ),
@@ -595,8 +593,7 @@ export default function UtrPage() {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                className="rounded border px-3 py-1.5 text-xs"
-                style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-primary)' }}
+                className={buttonClassName('secondary', 'sm')}
                 disabled={submitting === allocate.id}
                 onClick={() => setAllocate(null)}
               >
@@ -604,8 +601,7 @@ export default function UtrPage() {
               </button>
               <button
                 type="button"
-                className="rounded px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-                style={{ backgroundColor: 'var(--qp-accent)' }}
+                className={buttonClassName('primary', 'sm')}
                 disabled={
                   submitting === allocate.id || !allocateMerchantId || allocateRemarks.trim().length < 1
                 }

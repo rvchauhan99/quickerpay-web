@@ -50,7 +50,7 @@ export function BarChart({
           {ticks.map((tick) => (
             <span
               key={tick}
-              className="absolute right-0 -translate-y-1/2 text-[9.5px] qp-tabular"
+              className="absolute right-0 -translate-y-1/2 text-[11px] qp-tabular"
               style={{ bottom: `${(tick / ceiling) * 100}%`, color: 'var(--qp-text-muted)' }}
             >
               {formatAxis(tick)}
@@ -65,8 +65,8 @@ export function BarChart({
                 className="pointer-events-none absolute inset-x-0 border-t"
                 style={{
                   bottom: `${(tick / ceiling) * 100}%`,
-                  borderColor: 'var(--qp-border)',
-                  borderStyle: tick === 0 ? 'solid' : 'dashed',
+                  borderColor: tick === 0 ? 'var(--qp-border)' : 'var(--qp-row-border)',
+                  borderStyle: 'solid',
                 }}
                 aria-hidden="true"
               />
@@ -82,7 +82,7 @@ export function BarChart({
                       return (
                         <span
                           key={item.key}
-                          className="block min-w-[3px] max-w-[36px] flex-1 rounded-t-[3px] transition-[height,opacity] duration-300"
+                          className="block min-w-[3px] max-w-[18px] flex-1 rounded-t-[3px] transition-[height,opacity] duration-300"
                           style={{
                             height: value > 0 ? `max(${pct}%, 2px)` : '0',
                             backgroundColor: item.color,
@@ -142,7 +142,7 @@ export function BarChart({
             {data.map((datum, index) => (
               <span
                 key={datum.id}
-                className="min-w-0 flex-1 truncate text-center text-[9.5px]"
+                className="min-w-0 flex-1 truncate text-center text-[10px]"
                 style={{ color: 'var(--qp-text-muted)' }}
                 title={datum.title ?? datum.label}
               >

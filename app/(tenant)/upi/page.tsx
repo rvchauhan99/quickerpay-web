@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { Pagination, UpiAccountListItem, UpiStatusHistoryItem } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, FilterBar, StatusBadge, TableSkeleton, EmptyState, ExportButton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
 import { FormField } from '@/components/forms/FormField'
@@ -58,7 +58,7 @@ export default function UpiPage() {
     ? [{ id: user.id, username: user.username }, ...admins.filter((row) => row.id !== user.id)]
     : admins
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const handleHistory = async (id: string) => {
@@ -119,10 +119,10 @@ export default function UpiPage() {
         />
       )}
       {historyFor ? (
-        <div className="mt-2 rounded border border-zinc-200 bg-white p-2">
+        <div className="mt-2 rounded border border-qp-border bg-qp-card p-2">
           <div className="mb-1 flex justify-between text-xs">
             <p>History</p>
-            <button type="button" className="underline" onClick={() => setHistoryFor(null)}>Close</button>
+            <button type="button" className="font-semibold text-qp-primary underline-offset-2 hover:underline" onClick={() => setHistoryFor(null)}>Close</button>
           </div>
           <DataTable
             columns={[

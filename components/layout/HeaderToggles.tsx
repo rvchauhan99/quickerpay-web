@@ -10,10 +10,13 @@ import { useSession } from '@/lib/session'
 /* ─── Toggle chip: pill-style with coloured dot indicator ─────────────────── */
 function ToggleChip({
   label,
+  shortLabel,
   active,
   onClick,
 }: {
   label: string
+  /** Shown below md so the page title keeps its room on phones. */
+  shortLabel?: string
   active: boolean
   onClick: () => void
 }) {
@@ -21,20 +24,24 @@ function ToggleChip({
     <button
       type="button"
       aria-label={label}
+      title={label}
       aria-pressed={active}
       onClick={onClick}
-      className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150"
+      className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs md:gap-2 md:px-3.5 font-semibold transition-colors duration-150"
       style={{
-        borderColor: active ? 'var(--qp-primary)' : 'var(--qp-border)',
-        backgroundColor: active ? 'var(--qp-primary-light)' : '#ffffff',
-        color: active ? 'var(--qp-primary-dark)' : 'var(--qp-text-secondary)',
+        borderColor: active ? 'var(--qp-success-border)' : 'var(--qp-border)',
+        backgroundColor: active ? 'var(--qp-success-bg)' : 'var(--qp-th-bg)',
+        color: active ? 'var(--qp-success)' : 'var(--qp-text-secondary)',
       }}
     >
       <span
-        className="h-1.5 w-1.5 rounded-full"
-        style={{ backgroundColor: active ? 'var(--qp-primary)' : '#cbd5e1' }}
+        className="h-2 w-2 rounded-full"
+        style={{ backgroundColor: active ? 'var(--qp-success)' : 'var(--qp-border-dark)' }}
+        aria-hidden="true"
       />
-      {label}: <span className="font-semibold">{active ? 'ON' : 'OFF'}</span>
+      <span className="hidden md:inline">{label}:</span>
+      <span className="md:hidden">{shortLabel ?? label}</span>
+      <span className="font-semibold">{active ? 'ON' : 'OFF'}</span>
     </button>
   )
 }
@@ -44,16 +51,11 @@ function CapacityChip({ label, value }: { label: string; value: number | null })
   const display = value === null ? '…' : String(value)
   return (
     <span
-      className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
-      style={{
-        borderColor: 'var(--qp-border)',
-        backgroundColor: '#ffffff',
-        color: 'var(--qp-text-secondary)',
-      }}
+      className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full border border-qp-border bg-[var(--qp-th-bg)] px-3.5 text-xs font-semibold text-qp-ink-2 2xl:flex"
       aria-label={`${label}: ${display}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--qp-primary)' }} />
-      {label}: <span className="font-semibold" style={{ color: 'var(--qp-text-primary)' }}>{display}</span>
+      <span className="h-2 w-2 rounded-full bg-qp-primary" aria-hidden="true" />
+      {label}: <span className="font-bold text-qp-ink">{display}</span>
     </span>
   )
 }
@@ -69,8 +71,8 @@ function UserAvatar({ name }: { name: string }) {
 
   return (
     <div
-      className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white"
-      style={{ backgroundColor: 'var(--qp-sidebar-active)' }}
+      className="flex h-7 w-7 items-center justify-center rounded-full bg-qp-primary text-[11px] font-bold text-white"
+      aria-hidden="true"
     >
       {initials}
     </div>
@@ -159,12 +161,9 @@ export function HeaderToggles({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       {error ? (
-        <span
-          className="rounded-md px-2 py-1 text-[11px] font-medium"
-          style={{ backgroundColor: 'var(--qp-danger-bg)', color: 'var(--qp-danger)' }}
-        >
+        <span className="rounded-full bg-qp-danger-bg px-3 py-1.5 text-xs font-semibold text-qp-danger">
           {error}
         </span>
       ) : null}
@@ -211,6 +210,7 @@ export function HeaderToggles({
       {showAutoAccept ? (
         <ToggleChip
           label="Auto Accept"
+          shortLabel="Auto"
           active={user.auto_accept_enabled}
           onClick={() => handleAutoAccept()}
         />
@@ -223,28 +223,23 @@ export function HeaderToggles({
         />
       ) : null}
 
-      {/* Divider */}
-      <div className="mx-1 h-5 w-px" style={{ backgroundColor: 'var(--qp-border)' }} />
-
       {/* User info */}
-      <a href="/profile" className="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-slate-50">
+      <a
+        href="/profile"
+        className="flex h-10 items-center gap-2.5 rounded-full border border-qp-border bg-[var(--qp-th-bg)] py-1 pl-1.5 pr-1.5 transition-colors hover:bg-qp-muted sm:pr-4"
+        title={roleLabel(user.role)}
+      >
         <UserAvatar name={user.display_name} />
-        <div className="hidden flex-col sm:flex">
-          <span className="text-xs font-semibold leading-tight" style={{ color: 'var(--qp-text-primary)' }}>
-            {user.display_name}
-          </span>
-          <span className="text-[10px] uppercase leading-tight" style={{ color: 'var(--qp-text-muted)' }}>
-            {roleLabel(user.role)}
-          </span>
-        </div>
+        <span className="hidden max-w-[10rem] truncate text-xs font-bold uppercase tracking-[0.02em] text-qp-ink-2 sm:inline">
+          {user.display_name}
+        </span>
       </a>
 
       {/* Logout */}
       <button
         type="button"
         onClick={() => void logout()}
-        className="qp-logout-btn flex h-7 w-7 items-center justify-center rounded-md transition-colors"
-        style={{ color: 'var(--qp-text-muted)' }}
+        className="qp-logout-btn flex h-9 w-9 items-center justify-center rounded-full text-qp-subtle transition-colors"
         aria-label="Logout"
         title="Logout"
       >

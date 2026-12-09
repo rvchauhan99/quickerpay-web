@@ -11,7 +11,7 @@ import { roleLabel } from '@/lib/labels'
 import { isLabConsole } from '@/lib/lab'
 import { hasMenu, useSession } from '@/lib/session'
 import { formatNavBadgeCount, useNavQueueCounts } from '@/lib/useNavQueueCounts'
-import { FlaskConical, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { FlaskConical, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
 
 const SIDEBAR_COLLAPSED_KEY = 'qp.ui.sidebarCollapsed'
 
@@ -473,7 +473,7 @@ export function AppShell({
       const groupItems = items.filter((item) => (group.codes as string[]).includes(item.code))
       if (groupItems.length === 0) return null
       return (
-        <ul key={group.label} className="space-y-px">
+        <ul key={group.label} className="space-y-[3px]">
           {groupItems.map((item) => {
             const nav = options?.onNavigate ? (
               <NavItem href={item.href} label={item.label} code={item.code} onNavigate={options.onNavigate} tone={tone} />
@@ -540,7 +540,7 @@ export function AppShell({
   }
 
   const renderPrimaryNav = (onNavigate?: () => void) => (
-    <ul className="space-y-px">
+    <ul className="space-y-[5px]">
       {renderPrimaryLink(PRIMARY_LINKS[0]!, onNavigate)}
       {renderPrimaryLink(PRIMARY_LINKS[1]!, onNavigate)}
       {showAgentsMaster ? (
@@ -552,7 +552,7 @@ export function AppShell({
         </li>
       ) : null}
       {showBankerGroup ? (
-        <li className="flex flex-col gap-px">
+        <li className="flex flex-col gap-[3px]">
           <button
             type="button"
             onClick={() => {
@@ -560,21 +560,21 @@ export function AppShell({
               setBankerExpanded((prev) => !prev)
             }}
             data-active={bankerActive ? 'true' : 'false'}
-            className="qp-nav-item flex h-8 w-full items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
             style={navItemStyle(bankerActive, 'rail')}
             aria-label={bankerExpanded ? 'Close Banker modules' : 'Open Banker modules'}
             aria-expanded={bankerExpanded}
           >
-            <span className="shrink-0 opacity-80">{BANKER_PARENT_ICON}</span>
+            <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">{BANKER_PARENT_ICON}</span>
             <span className={`truncate ${SIDE_LABEL}`}>Banker</span>
-            <span className={`ml-auto shrink-0 opacity-60 transition-transform duration-200 ${bankerExpanded ? 'rotate-90' : ''} ${SIDE_LABEL}`}>
+            <span className={`ml-auto shrink-0 text-[var(--qp-sidebar-muted)] transition-transform duration-200 ${bankerExpanded ? 'rotate-90' : ''} ${SIDE_LABEL}`}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
             </span>
           </button>
           {bankerExpanded && !collapsed ? (
-            <ul className="mt-1 space-y-px pl-2 pb-1 border-l-2 border-[var(--qp-sidebar-border)] ml-4">
+            <ul className="ml-[21px] mt-1 space-y-[3px] border-l border-[var(--qp-sidebar-border)] pb-1 pl-2.5">
               {showBankerMaster ? (
                 <li>
                   <BankerMasterNavItem
@@ -618,7 +618,7 @@ export function AppShell({
       ) : null}
 
       {showMoreButton ? (
-        <li className="flex flex-col gap-px mt-4 pt-2 border-t border-[var(--qp-sidebar-border)]">
+        <li className="mt-3 flex flex-col gap-[3px] border-t border-[var(--qp-sidebar-border)] pt-3">
           <button
             type="button"
             onClick={() => {
@@ -626,32 +626,32 @@ export function AppShell({
               setMoreExpanded((prev) => !prev)
             }}
             data-active={moreActive ? 'true' : 'false'}
-            className="qp-nav-item flex h-8 w-full items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
             style={navItemStyle(moreActive, 'rail')}
             aria-label={moreExpanded ? 'Close More modules' : 'Open More modules'}
             aria-expanded={moreExpanded}
           >
-            <span className="shrink-0 opacity-80">
+            <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
               </svg>
             </span>
             <span className={`truncate ${SIDE_LABEL}`}>More</span>
-            <span className={`ml-auto shrink-0 opacity-60 transition-transform duration-200 ${moreExpanded ? 'rotate-90' : ''} ${SIDE_LABEL}`}>
+            <span className={`ml-auto shrink-0 text-[var(--qp-sidebar-muted)] transition-transform duration-200 ${moreExpanded ? 'rotate-90' : ''} ${SIDE_LABEL}`}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
             </span>
           </button>
           {moreExpanded && !collapsed ? (
-            <div className="mt-2 pl-2 border-l-2 border-[var(--qp-sidebar-border)] ml-4 pb-2">
-              <div className="flex flex-col gap-px">
+            <div className="ml-[21px] mt-1 border-l border-[var(--qp-sidebar-border)] pb-2 pl-2.5">
+              <div className="flex flex-col gap-[3px]">
                 {renderNavGroups(MORE_SECTION_GROUPS, {
                   ...(onNavigate ? { onNavigate } : {}),
                   tone: 'rail',
                 })}
                 {showMockGpay ? (
-                  <ul className="space-y-px">
+                  <ul className="space-y-[5px]">
                     <li>
                       <LabNavItem
                         href="/mock/gpay"
@@ -671,11 +671,12 @@ export function AppShell({
   )
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: 'var(--qp-surface)' }}>
+    <div className="flex min-h-screen bg-qp-surface">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-[25] lg:hidden"
+          style={{ backgroundColor: 'var(--qp-overlay)' }}
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -689,33 +690,29 @@ export function AppShell({
         style={{ backgroundColor: 'var(--qp-sidebar-bg)', borderRight: '1px solid var(--qp-sidebar-border)' }}
       >
         {/* Logo */}
-        <div className="flex h-qp-header shrink-0 items-center overflow-hidden px-3" style={{ borderBottom: '1px solid var(--qp-sidebar-border)' }}>
-          <BrandLockup
-            size="sm"
-            tone="dark"
-            copyClassName={SIDE_LABEL}
-          />
+        <div className="flex h-qp-header shrink-0 items-center justify-center overflow-hidden px-4">
+          <BrandLockup size="md" copyClassName={SIDE_LABEL} />
         </div>
 
         {/* Primary nav — FastTag order; Banker opens floating sheet between Exchange Master and Party Master */}
-        <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2 scrollbar-hide" aria-label="Main">
+        <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3.5 pb-3 pt-1 scrollbar-hide" aria-label="Main">
           {renderPrimaryNav(() => setSidebarOpen(false))}
         </nav>
 
         {/* User Role */}
-        <div className="shrink-0 overflow-hidden" style={{ borderTop: '1px solid var(--qp-sidebar-border)' }}>
-          <div className="flex items-center justify-between gap-2 overflow-hidden whitespace-nowrap px-3 py-3">
-            <div className={`flex min-w-0 items-center gap-2 ${collapsed ? 'lg:hidden' : ''}`}>
-              <div className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse" style={{ backgroundColor: 'var(--qp-primary)' }} />
-              <span className="truncate text-[10.5px] font-medium uppercase tracking-wide" style={{ color: 'var(--qp-sidebar-muted)' }}>
+        <div className="shrink-0 overflow-hidden">
+          <div className="mx-3.5 border-t border-[var(--qp-sidebar-border)]" />
+          <div className="mx-3.5 flex items-center justify-between gap-2 overflow-hidden whitespace-nowrap px-2 py-4">
+            <div className={`flex min-w-0 items-center gap-2.5 ${collapsed ? 'lg:hidden' : ''}`}>
+              <UserRound size={16} strokeWidth={1.9} className="shrink-0 text-[var(--qp-sidebar-icon)]" aria-hidden="true" />
+              <span className="truncate text-xs font-bold uppercase tracking-[0.03em] text-qp-ink-2">
                 {formatRole(role)}
               </span>
             </div>
             <button
               type="button"
               onClick={toggleCollapsed}
-              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-qp transition-colors hover:bg-[var(--qp-sidebar-hover)] lg:flex"
-              style={{ color: 'var(--qp-sidebar-muted)' }}
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-[var(--qp-sidebar-muted)] transition-colors hover:bg-[var(--qp-sidebar-hover)] hover:text-qp-ink lg:flex"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-pressed={collapsed}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -729,16 +726,12 @@ export function AppShell({
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header
-          className="sticky top-0 z-10 flex h-qp-header shrink-0 items-center justify-between px-qp-page"
-          style={{ backgroundColor: 'var(--qp-card)', borderBottom: '1px solid var(--qp-border)' }}
-        >
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-20 flex h-qp-header shrink-0 items-center justify-between gap-2 border-b border-qp-border bg-qp-card px-qp-page-x">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {/* Mobile hamburger */}
             <button
               type="button"
-              className="flex h-8 w-8 items-center justify-center rounded-md lg:hidden"
-              style={{ color: 'var(--qp-text-secondary)' }}
+              className="flex h-9 w-9 items-center justify-center rounded-[9px] text-qp-ink-2 transition-colors hover:bg-qp-muted lg:hidden"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
             >
@@ -747,7 +740,7 @@ export function AppShell({
               </svg>
             </button>
             {title ? (
-              <h1 className="text-[13px] font-semibold" style={{ color: 'var(--qp-text-primary)' }}>{title}</h1>
+              <h1 className="truncate text-[length:var(--qp-title-size)] font-bold tracking-[-0.02em] text-qp-ink">{title}</h1>
             ) : null}
           </div>
           <HeaderToggles
@@ -760,7 +753,7 @@ export function AppShell({
           <div
             role="alert"
             aria-live="polite"
-            className="px-qp-page py-1 text-xs font-medium"
+            className="px-qp-page-x py-2 text-[13px] font-medium"
             style={{
               backgroundColor: 'var(--qp-warning-bg)',
               color: 'var(--qp-warning)',
@@ -775,7 +768,7 @@ export function AppShell({
           <div
             role="status"
             aria-live="polite"
-            className="px-qp-page py-1 text-xs font-medium"
+            className="px-qp-page-x py-2 text-[13px] font-medium"
             style={{
               backgroundColor: 'var(--qp-danger-bg)',
               color: 'var(--qp-danger)',
@@ -790,7 +783,7 @@ export function AppShell({
           <div
             role="alert"
             aria-live="polite"
-            className="px-qp-page py-1 text-xs font-medium"
+            className="px-qp-page-x py-2 text-[13px] font-medium"
             style={{
               backgroundColor: 'var(--qp-warning-bg)',
               color: 'var(--qp-warning)',
@@ -816,7 +809,7 @@ export function AppShell({
         ) : null}
 
         {/* Page content */}
-        <main className="min-w-0 flex-1 p-qp-page">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-qp-page-x py-qp-page">{children}</main>
       </div>
     </div>
   )
@@ -828,20 +821,10 @@ type NavTone = 'rail' | 'sheet'
 
 
 
-function navItemStyle(active: boolean, tone: NavTone): CSSProperties {
-  if (tone === 'sheet') {
-    return {
-      color: active ? 'var(--qp-primary)' : 'var(--qp-text-primary)',
-      backgroundColor: active ? 'var(--qp-accent-bg)' : 'transparent',
-      borderLeft: active ? '3px solid var(--qp-primary)' : '3px solid transparent',
-      paddingLeft: '7px',
-    }
-  }
+function navItemStyle(active: boolean, _tone: NavTone): CSSProperties {
   return {
     color: active ? 'var(--qp-sidebar-active-text)' : 'var(--qp-sidebar-text)',
-    backgroundColor: active ? 'var(--qp-sidebar-active)' : 'transparent',
-    borderLeft: active ? '3px solid var(--qp-primary)' : '3px solid transparent',
-    paddingLeft: '7px',
+    backgroundColor: active ? 'var(--qp-sidebar-active)' : undefined,
   }
 }
 
@@ -877,19 +860,14 @@ function NavItem({
       href={href}
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-8 items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
     >
-      <span className="shrink-0 opacity-80">{icon}</span>
-      <span className={`min-w-0 flex-1 truncate ${tone === 'rail' ? SIDE_LABEL : ''}`}>{label}</span>
+      <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
+      <span className={`line-clamp-2 min-w-0 flex-1 leading-[1.2] ${tone === 'rail' ? SIDE_LABEL : ''}`}>{label}</span>
       {badge ? (
         <span
-          className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold leading-4 tabular-nums ${tone === 'rail' ? SIDE_LABEL : ''}`}
-          style={
-            tone === 'sheet'
-              ? { backgroundColor: 'var(--qp-accent-bg)', color: 'var(--qp-primary)' }
-              : { backgroundColor: 'rgba(255,255,255,0.18)', color: 'var(--qp-sidebar-active-text)' }
-          }
+          className={`shrink-0 rounded-full bg-qp-primary px-1.5 py-px text-[11px] font-bold leading-[18px] text-white tabular-nums ${tone === 'rail' ? SIDE_LABEL : ''}`}
           aria-label={`${badge} pending`}
         >
           {badge}
@@ -909,11 +887,11 @@ function AgentsMasterNavItem({ onNavigate, tone = 'sheet' }: { onNavigate?: () =
       href="/agents"
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-8 items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label="Agents Master"
     >
-      <span className="shrink-0 opacity-80">{NAV_ICONS.USERS}</span>
+      <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">{NAV_ICONS.USERS}</span>
       <span className="truncate">Agents Master</span>
     </Link>
   )
@@ -929,11 +907,11 @@ function BankerMasterNavItem({ onNavigate, tone = 'sheet' }: { onNavigate?: () =
       href="/bankers"
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-8 items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label="Banker Master"
     >
-      <span className="shrink-0 opacity-80">{NAV_ICONS.USERS}</span>
+      <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">{NAV_ICONS.USERS}</span>
       <span className="truncate">Banker Master</span>
     </Link>
   )
@@ -958,11 +936,11 @@ function LabNavItem({
     <Link
       href={href}
       onClick={() => onNavigate?.()}
-      className="flex h-8 items-center gap-2 rounded-qp px-2.5 text-[12.5px] font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label={label}
     >
-      <span className="shrink-0 opacity-80">
+      <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">
         <FlaskConical size={16} strokeWidth={1.75} />
       </span>
       <span className={`truncate ${tone === 'rail' ? SIDE_LABEL : ''}`}>{label}</span>

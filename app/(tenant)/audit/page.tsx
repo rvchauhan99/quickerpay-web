@@ -1,10 +1,11 @@
 'use client'
 
+import { buttonClassName } from '@/components/ui/Button'
 import { useCallback, useEffect, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { AuditLogItem, Pagination } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, TableSkeleton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
 import { FormField } from '@/components/forms/FormField'
@@ -65,7 +66,7 @@ export default function AuditPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (
@@ -123,7 +124,7 @@ export default function AuditPage() {
           rows={rows.map((row) => ({
             created_at: formatDateTimeIst(row.created_at),
             actor: (
-              <button type="button" className="underline" onClick={() => setDetail(row)}>
+              <button type="button" className="font-semibold text-qp-primary underline-offset-2 hover:underline" onClick={() => setDetail(row)}>
                 {row.actor ?? row.actor_id ?? '—'}
               </button>
             ),
@@ -142,10 +143,10 @@ export default function AuditPage() {
         />
       )}
       {detail ? (
-        <aside className="mt-2 rounded border border-zinc-200 bg-white p-2 text-xs">
+        <aside className="mt-2 rounded border border-qp-border bg-qp-card p-2 text-xs">
           <p className="mb-1 font-medium">{detail.action}</p>
           <pre className="overflow-auto whitespace-pre-wrap text-[10px]">{JSON.stringify({ before: detail.before, after: detail.after }, null, 2)}</pre>
-          <button type="button" className="mt-1 h-7 rounded border border-zinc-300 px-2" onClick={() => setDetail(null)}>Close</button>
+          <button type="button" className={buttonClassName('secondary', 'sm', 'mt-1')} onClick={() => setDetail(null)}>Close</button>
         </aside>
       ) : null}
     </AppShell>

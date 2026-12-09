@@ -76,7 +76,7 @@ export function PayoutReassignDialog({
           <button
             type="button"
             className="inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium"
-            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
             onClick={onClose}
           >
             Cancel

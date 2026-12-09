@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { BankerCommercial, MenuCode, MenuGrant, UserDetail } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, DangerButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormShell } from '@/components/forms/FormShell'
@@ -242,13 +242,13 @@ export default function UserDetailPage() {
     }
   }
 
-  if (!ready || !user) return <p className="p-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const statusActions = canEdit && detail ? (
     <span className="flex items-center gap-2">
       {detail.status === 'ACTIVE' ? (
-        <PrimaryButton onClick={() => setStatusConfirm('DISABLED')}>Deactivate</PrimaryButton>
+        <DangerButton onClick={() => setStatusConfirm('DISABLED')}>Deactivate</DangerButton>
       ) : null}
       {detail.status === 'DISABLED' ? (
         <PrimaryButton onClick={() => setStatusConfirm('ACTIVE')}>Activate</PrimaryButton>
@@ -423,7 +423,7 @@ export default function UserDetailPage() {
 
             <div
               className="mt-qp-gap flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2"
-              style={{ borderColor: 'var(--qp-border)', backgroundColor: '#f8fafc' }}
+              style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-th-bg)' }}
               aria-label="Account status"
             >
               <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--qp-text-muted)' }}>
@@ -440,7 +440,7 @@ export default function UserDetailPage() {
               <span
                 className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
                 style={{
-                  backgroundColor: detail.two_fa_enabled ? 'var(--qp-success-bg)' : '#fff',
+                  backgroundColor: detail.two_fa_enabled ? 'var(--qp-success-bg)' : 'var(--qp-card)',
                   color: detail.two_fa_enabled ? 'var(--qp-success)' : 'var(--qp-text-muted)',
                   border: `1px solid ${detail.two_fa_enabled ? 'var(--qp-success-border)' : 'var(--qp-border)'}`,
                 }}
@@ -480,7 +480,7 @@ export default function UserDetailPage() {
                     style={{
                       borderColor: 'var(--qp-border)',
                       color: 'var(--qp-text-secondary)',
-                      backgroundColor: 'var(--qp-bg-muted, #f4f4f5)',
+                      backgroundColor: 'var(--qp-bg-muted)',
                     }}
                     disabled={savingMenus}
                     onClick={() => {
@@ -517,12 +517,12 @@ export default function UserDetailPage() {
           <FormSection title="Scope & rates">
             <FormGrid>
               <FormField label="Scope (Banks)">
-                <div className="flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium" style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-primary)', backgroundColor: '#fff' }}>
+                <div className="flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium" style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-primary)', backgroundColor: 'var(--qp-card)' }}>
                   {detail.scope?.bank_account_ids.length ?? 0} accounts
                 </div>
               </FormField>
               <FormField label="Scope (UPI)">
-                <div className="flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium" style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-primary)', backgroundColor: '#fff' }}>
+                <div className="flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium" style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-primary)', backgroundColor: 'var(--qp-card)' }}>
                   {detail.scope?.upi_account_ids.length ?? 0} accounts
                 </div>
               </FormField>

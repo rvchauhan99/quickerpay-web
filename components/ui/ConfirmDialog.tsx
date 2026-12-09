@@ -45,20 +45,16 @@ export function ConfirmDialog({
   const dialog = (
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+      style={{ backgroundColor: 'var(--qp-overlay)' }}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="w-full max-w-sm rounded-qp-card border p-4"
-        style={{
-          backgroundColor: 'var(--qp-card)',
-          borderColor: 'var(--qp-border)',
-          boxShadow: 'var(--qp-shadow-lg)',
-        }}
+        className="w-full max-w-sm rounded-[15px] border border-qp-border bg-qp-card p-6"
+        style={{ boxShadow: 'var(--qp-shadow-lg)' }}
       >
-        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: iconBg }}>
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: iconBg }}>
           {variant === 'danger' ? (
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: iconColor }}>
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
@@ -70,12 +66,12 @@ export function ConfirmDialog({
           )}
         </div>
 
-        <h3 className="mb-1 text-sm font-semibold" style={{ color: 'var(--qp-text-primary)' }}>{title}</h3>
+        <h3 className="mb-1.5 text-base font-semibold text-qp-ink">{title}</h3>
         {subtitle ? (
-          <p className="mb-4 text-xs" style={{ color: 'var(--qp-text-muted)' }}>{subtitle}</p>
-        ) : <div className="mb-4" />}
+          <p className="mb-5 text-[13px] leading-relaxed text-qp-subtle">{subtitle}</p>
+        ) : <div className="mb-5" />}
 
-        <div className="flex justify-end gap-1.5">
+        <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel}>
             Cancel
           </Button>

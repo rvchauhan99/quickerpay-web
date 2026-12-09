@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import type { RateKind } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormShell } from '@/components/forms/FormShell'
 import { FormSection } from '@/components/forms/FormSection'
@@ -87,7 +87,7 @@ export default function AgentDetailPage() {
     if (ready && canManage) void load()
   }, [ready, canManage, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!canManage) return Forbidden
 
   const handleSave = async () => {
@@ -120,7 +120,7 @@ export default function AgentDetailPage() {
         <TableSkeleton />
       ) : (
         <>
-          <p className="mb-3 text-xs text-zinc-500">
+          <p className="mb-3 text-xs text-qp-subtle">
             Status {agent.status} · {agent.exchange_count} linked {merchantLabel({ plural: true })} ·{' '}
             {agent.banker_count} linked {bankerLabel({ plural: true })}
           </p>
@@ -153,7 +153,7 @@ export default function AgentDetailPage() {
           </FormShell>
 
           <div className="mt-6">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-800">Linked {merchantLabel({ plural: true })}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Linked {merchantLabel({ plural: true })}</h2>
             <DataTable
               columns={[
                 { key: 'code', heading: 'CODE' },
@@ -164,7 +164,7 @@ export default function AgentDetailPage() {
               ]}
               rows={agent.exchanges.map((ex) => ({
                 code: (
-                  <a className="text-emerald-700 underline" href={`/merchants/${ex.merchant_id}`}>
+                  <a className="text-qp-success underline" href={`/merchants/${ex.merchant_id}`}>
                     {ex.merchant_code}
                   </a>
                 ),
@@ -177,7 +177,7 @@ export default function AgentDetailPage() {
             />
           </div>
           <div className="mt-6">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-800">Linked {bankerLabel({ plural: true })}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Linked {bankerLabel({ plural: true })}</h2>
             <DataTable
               columns={[
                 { key: 'username', heading: 'USERNAME' },

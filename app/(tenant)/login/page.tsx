@@ -1,13 +1,12 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { BrandLockup } from '@/components/brand/BrandLockup'
+import { AuthError, AuthShell, AuthSubmit } from '@/components/auth/AuthShell'
 import { FormField } from '@/components/forms/FormField'
 import { Input } from '@/components/forms/Input'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { useEffect, useState } from 'react'
 import { ApiClientError, resetRedirectingFlag } from '@/lib/api'
-import { brandName } from '@/lib/brand'
 import { useSession } from '@/lib/session'
 
 export default function LoginPage() {
@@ -54,177 +53,75 @@ export default function LoginPage() {
   if (!ready || user) return null
 
   return (
-    <main className="flex min-h-screen qp-auth-page">
-      {/* Left panel — brand */}
-      <div
-        className="hidden lg:flex lg:w-[44%] flex-col justify-between p-10"
-        style={{
-          background: 'linear-gradient(145deg, var(--qp-sidebar-bg) 0%, var(--qp-sidebar-hover) 50%, var(--qp-sidebar-active) 100%)',
+    <AuthShell
+      title={needsTotp ? 'Authenticator' : 'Sign in'}
+      subtitle={
+        needsTotp
+          ? 'Enter the 6-digit code from your authenticator app.'
+          : 'Enter your credentials to access your account.'
+      }
+    >
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void handleSubmit()
         }}
       >
-        {/* Logo */}
-        <BrandLockup size="lg" tone="dark" />
+        {!needsTotp ? (
+          <>
+            <FormField label="Username" htmlFor="username">
+              <Input
+                id="username"
+                autoComplete="username"
+                placeholder="Enter username"
+                required
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                disabled={loading}
+                className="h-12"
+              />
+            </FormField>
 
-        {/* Hero text */}
-        <div>
-          <h1 className="text-4xl font-bold leading-tight text-white">
-            Secure Payment<br />Operations Platform
-          </h1>
-          <p className="mt-4 text-base leading-relaxed" style={{ color: 'var(--qp-sidebar-text)' }}>
-            Multi-tenant payment gateway management with real-time UTR verification and commission tracking.
-          </p>
-
-          {/* Feature bullets */}
-          <ul className="mt-8 space-y-3">
-            {[
-              'Real-time Pay-In & Pay-Out management',
-              'Multi-tenant architecture with role-based access',
-              'Automated commission engine with audit trail',
-            ].map((feature) => (
-              <li key={feature} className="flex items-center gap-3">
-                <div
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                  style={{ backgroundColor: 'rgba(147,197,253,0.2)' }}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </div>
-                <span className="text-sm" style={{ color: 'var(--qp-sidebar-text)' }}>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--qp-sidebar-muted)' }}>
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          <span className="text-xs" style={{ color: 'var(--qp-sidebar-muted)' }}>Enterprise-grade security & compliance</span>
-        </div>
-      </div>
-
-      {/* Right panel — form */}
-      <div className="flex flex-1 items-center justify-center px-6 py-12" style={{ backgroundColor: 'var(--qp-surface)' }}>
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="mb-8 lg:hidden">
-            <BrandLockup size="lg" tone="light" />
-          </div>
-
-          {/* Heading */}
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold" style={{ color: 'var(--qp-text-primary)' }}>
-              {needsTotp ? 'Authenticator' : 'Sign in'}
-            </h2>
-            <p className="mt-1 text-sm" style={{ color: 'var(--qp-text-muted)' }}>
-              {needsTotp ? 'Enter the 6-digit code from your authenticator app.' : 'Enter your credentials to access the console'}
-            </p>
-          </div>
-
-          {/* Form */}
-          <form
-            className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void handleSubmit()
-            }}
-          >
-            {!needsTotp ? (
-              <>
-                <FormField label="Username" required>
-                  <Input
-                    id="username"
-                    autoComplete="username"
-                    required
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    disabled={loading}
-                  />
-                </FormField>
-
-                <FormField label="Password" required>
-                  <PasswordInput
-                    id="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    disabled={loading}
-                  />
-                </FormField>
-              </>
-            ) : (
-              <FormField label="Authenticator Code" required>
-                <Input
-                  id="totp"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  autoComplete="one-time-code"
-                  placeholder="000000"
-                  autoFocus
-                  required
-                  value={totp}
-                  onChange={(event) => setTotp(event.target.value)}
-                  disabled={loading}
-                  className="tracking-widest text-center text-lg"
-                />
-              </FormField>
-            )}
-
-            {/* Error */}
-            {error ? (
-              <div
-                className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium"
-                style={{ backgroundColor: 'var(--qp-danger-bg)', borderColor: 'var(--qp-danger-border)', color: 'var(--qp-danger)' }}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                {error}
-              </div>
-            ) : null}
-
-            {/* Submit */}
-            <button
-              type="submit"
+            <FormField label="Password" htmlFor="password">
+              <PasswordInput
+                id="password"
+                autoComplete="current-password"
+                placeholder="Enter password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={loading}
+                className="h-12"
+              />
+            </FormField>
+          </>
+        ) : (
+          <FormField label="Authenticator code" htmlFor="totp">
+            <Input
+              id="totp"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={6}
+              autoComplete="one-time-code"
+              placeholder="000000"
+              autoFocus
+              required
+              value={totp}
+              onChange={(event) => setTotp(event.target.value)}
               disabled={loading}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition-all duration-150 disabled:opacity-70 hover:brightness-95"
-              style={{ backgroundColor: 'var(--qp-primary)' }}
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                  </svg>
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  Continue
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </>
-              )}
-            </button>
-          </form>
+              className="h-12 text-center text-lg tracking-[0.4em]"
+            />
+          </FormField>
+        )}
 
-          {/* Security footer */}
-          <div className="mt-8 flex items-center justify-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--qp-text-muted)' }}>
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-            <span className="text-[11px]" style={{ color: 'var(--qp-text-muted)' }}>
-              Secured by {brandName()} · All sessions are encrypted
-            </span>
-          </div>
-        </div>
-      </div>
-    </main>
+        <AuthError message={error} />
+
+        <AuthSubmit loading={loading}>
+          {loading ? 'Signing in…' : needsTotp ? 'Verify & sign in' : 'Sign in'}
+        </AuthSubmit>
+      </form>
+    </AuthShell>
   )
 }
-

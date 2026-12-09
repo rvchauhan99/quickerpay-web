@@ -217,7 +217,7 @@ export function MerchantUsersPanel({ apiBase, accessToken }: { apiBase: string; 
       <ErrorAlert message={error} />
 
       {oncePassword ? (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-[var(--qp-warning-border)] bg-qp-warning-bg px-3 py-2 text-sm text-qp-warning">
           Temporary password for <strong>{oncePassword.username}</strong> (shown once):
           <strong className="font-mono">{oncePassword.password}</strong>
           <CopyButton
@@ -262,9 +262,10 @@ export function MerchantUsersPanel({ apiBase, accessToken }: { apiBase: string; 
             ) : null}
           </FormGrid>
           <div className="mt-3">
-            <div className="mb-1 text-xs font-medium">Menu access</div>
-            {fieldErrors.menus ? <div className="mb-1 text-xs text-red-600">{fieldErrors.menus}</div> : null}
-            <table className="qp-table qp-table--bordered text-xs">
+            <div className="mb-2 text-[13px] font-semibold text-qp-label-ink">Menu access</div>
+            {fieldErrors.menus ? <div className="mb-1 text-xs text-qp-danger">{fieldErrors.menus}</div> : null}
+            <div className="overflow-x-auto rounded-[15px] border border-qp-border bg-qp-card">
+            <table className="qp-table">
               <thead>
                 <tr>
                   <th>Menu</th>
@@ -300,6 +301,7 @@ export function MerchantUsersPanel({ apiBase, accessToken }: { apiBase: string; 
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </FormShell>
       ) : null}

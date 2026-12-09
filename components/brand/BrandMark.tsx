@@ -1,33 +1,26 @@
+/** Intrinsic size of public/brand/safepay247-mark.png. */
+const MARK_W = 771
+const MARK_H = 510
+
 interface BrandMarkProps {
+  /** Rendered height in px; width follows the artwork's aspect ratio. */
   size?: number
   className?: string
+  /** `ink` for light surfaces (default); `white` for dark surfaces. */
+  tone?: 'ink' | 'white'
 }
 
-/** Shield mark — check on a shield. Uses --qp-primary. */
-export function BrandMark({ size = 32, className }: BrandMarkProps) {
+/** SafePay247 linked-arrow mark. Decorative: the wordmark or page carries the name. */
+export function BrandMark({ size = 32, className, tone = 'ink' }: BrandMarkProps) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      className={className}
+    <img
+      src="/brand/safepay247-mark.png"
+      alt=""
       aria-hidden="true"
-    >
-      <rect width="32" height="32" rx="8" fill="var(--qp-primary, #2563eb)" />
-      <path
-        d="M16 5.5L25 8.5V15.2C25 20.4 21.2 24.9 16 26.5C10.8 24.9 7 20.4 7 15.2V8.5L16 5.5Z"
-        fill="#ffffff"
-      />
-      <path
-        d="M12.2 15.6L14.6 18L19.8 12.4"
-        stroke="var(--qp-primary, #2563eb)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
+      width={Math.round((size * MARK_W) / MARK_H)}
+      height={size}
+      draggable={false}
+      className={`select-none ${tone === 'white' ? 'brightness-0 invert' : ''} ${className ?? ''}`}
+    />
   )
 }

@@ -1,255 +1,202 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Design Tokens — Blue default; other themes via [data-theme] ───────────── */
-:root,
-html[data-theme='blue'] {
+/* ─── Design tokens — one fixed look (docs/09_FRONTEND.md §5) ────────────────
+   Plain & polished: white sidebar with warm active item, navy primary,
+   rounded white panels, row-divider tables, pill statuses. System UI font.
+──────────────────────────────────────────────────────────────────────────── */
+:root {
   /* Brand */
-  --qp-primary: #2563eb;
-  --qp-primary-dark: #1d4ed8;
-  --qp-primary-light: #eff6ff;
-  --qp-primary-ring: rgba(37, 99, 235, 0.25);
+  --qp-primary: #263a58;
+  --qp-primary-dark: #1b2a41;
+  --qp-primary-light: #f1f4f8;
+  --qp-primary-ring: rgba(38, 58, 88, 0.14);
+  --qp-gold: #e9b94f;
+  --qp-gold-soft: #f3d58a;
 
-  /* Sidebar */
-  --qp-sidebar-bg: #0f172a;
-  --qp-sidebar-hover: #1e293b;
-  --qp-sidebar-active: #1e40af;
-  --qp-sidebar-text: #bfdbfe;
-  --qp-sidebar-muted: #93c5fd;
-  --qp-sidebar-border: rgba(191, 219, 254, 0.1);
-  --qp-sidebar-active-text: #ffffff;
-  --qp-sidebar-width: 228px;
+  /* Sidebar (white panel, warm active) */
+  --qp-sidebar-bg: #ffffff;
+  --qp-sidebar-hover: #f5f7fa;
+  --qp-sidebar-active: #fff4e8;
+  --qp-sidebar-text: #303b4d;
+  --qp-sidebar-muted: #697486;
+  --qp-sidebar-icon: #526071;
+  --qp-sidebar-border: #e8ebf0;
+  --qp-sidebar-active-text: #283347;
+  --qp-sidebar-width: 232px;
 
   /* Content */
-  --qp-surface: #f8fafc;
+  --qp-surface: #f8f9fb;
   --qp-card: #ffffff;
-  --qp-border: #e2e8f0;
-  --qp-border-dark: #cbd5e1;
+  --qp-border: #e8ebf0;
+  --qp-border-dark: #d7dce4;
+  --qp-muted-bg: #f5f7fa;
 
   /* Text */
-  --qp-text-primary: #0f172a;
-  --qp-text-secondary: #475569;
-  --qp-text-muted: #94a3b8;
+  --qp-text-primary: #111827;
+  --qp-text-secondary: #1f2937;
+  --qp-text-muted: #6a7282;
+  --qp-label: #364153;
+
+  /* Aliases kept for older call sites */
+  --qp-text: var(--qp-text-primary);
+  --qp-bg: var(--qp-surface);
+  --qp-bg-card: var(--qp-card);
+  --qp-bg-muted: var(--qp-muted-bg);
+  --qp-surface-muted: var(--qp-muted-bg);
+  --qp-primary-muted: var(--qp-primary-light);
+
+  /* Buttons */
+  --qp-btn-secondary-bg: #eef1f5;
+  --qp-btn-secondary-hover: #e4e8ee;
+  --qp-btn-secondary-text: #344256;
+  --qp-export: #31ae7d;
+  --qp-export-dark: #27966a;
+
+  /* Tables */
+  --qp-th-bg: #fafbfc;
+  --qp-th-text: #111827;
+  --qp-row-border: #edf0f3;
+  --qp-row-hover: #f8f9fb;
 
   /* Status */
-  --qp-success: #059669;
-  --qp-success-bg: #ecfdf5;
-  --qp-success-border: #a7f3d0;
-  --qp-danger: #dc2626;
-  --qp-danger-bg: #fef2f2;
-  --qp-danger-border: #fecaca;
-  --qp-warning: #d97706;
-  --qp-warning-bg: #fffbeb;
-  --qp-warning-border: #fde68a;
-  --qp-info: #0891b2;
-  --qp-info-bg: #ecfeff;
-  --qp-info-border: #a5f3fc;
+  --qp-success: #24865f;
+  --qp-success-bg: #e6f7ef;
+  --qp-success-border: #bfe6d3;
+  --qp-danger: #c14e4e;
+  --qp-danger-bg: #ffeded;
+  --qp-danger-border: #f6caca;
+  --qp-warning: #ad7826;
+  --qp-warning-bg: #fff3dd;
+  --qp-warning-border: #f3ddb0;
+  --qp-info: #2f6596;
+  --qp-info-bg: #eaf2fb;
+  --qp-info-border: #c8dcf0;
 
-  /* Accent */
-  --qp-accent: #3b82f6;
-  --qp-accent-bg: #eff6ff;
+  /* Accent (charts) */
+  --qp-accent: #42b887;
+  --qp-accent-bg: #eff9f4;
+
+  /* Stat card tones */
+  --qp-tone-green-bg: #eff9f4;
+  --qp-tone-green-border: #e1efe7;
+  --qp-tone-green-icon-bg: #dff3e9;
+  --qp-tone-green-icon: #27996c;
+  --qp-tone-green-label: #4c7e65;
+  --qp-tone-amber-bg: #fff6ed;
+  --qp-tone-amber-border: #f4ebdf;
+  --qp-tone-amber-icon-bg: #ffead2;
+  --qp-tone-amber-icon: #e28a32;
+  --qp-tone-amber-label: #b8792e;
+  --qp-tone-olive-bg: #f2f9ed;
+  --qp-tone-olive-border: #e4eedb;
+  --qp-tone-olive-icon-bg: #e4f2d9;
+  --qp-tone-olive-icon: #4b8c3c;
+  --qp-tone-olive-label: #4b7a3c;
+  --qp-tone-slate-bg: #f3f5fa;
+  --qp-tone-slate-border: #e8eaf0;
+  --qp-tone-slate-icon-bg: #e7eaf2;
+  --qp-tone-slate-icon: #47536b;
+  --qp-tone-slate-label: #485266;
+  --qp-tone-red-bg: #fff4f4;
+  --qp-tone-red-border: #f6e1e1;
+  --qp-tone-red-icon-bg: #ffe3e3;
+  --qp-tone-red-icon: #c14e4e;
+  --qp-tone-red-label: #a54545;
+
+  /* Sign-in */
+  --qp-auth-bg: #f7f7f5;
+  --qp-auth-card-border: #e8e8e5;
+  --qp-ink-strong: #171717;
+  --qp-ink-strong-hover: #333333;
+
+  /* Overlay */
+  --qp-overlay: rgba(16, 24, 40, 0.33);
 
   /* Shadows */
-  --qp-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --qp-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --qp-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --qp-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --qp-shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.03);
+  --qp-shadow: 0 1px 3px 0 rgb(16 24 40 / 0.06), 0 1px 2px -1px rgb(16 24 40 / 0.04);
+  --qp-shadow-md: 0 6px 18px -6px rgb(16 24 40 / 0.08);
+  --qp-shadow-lg: 0 12px 40px rgb(0 0 0 / 0.07);
+
+  /* Font stack (matches the reference console: system UI) */
+  --qp-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
 }
 
-html[data-theme='teal'] {
-  --qp-primary: #0d9488;
-  --qp-primary-dark: #0f766e;
-  --qp-primary-light: #f0fdfa;
-  --qp-primary-ring: rgba(13, 148, 136, 0.25);
-  --qp-sidebar-active: #0f766e;
-  --qp-sidebar-text: #99f6e4;
-  --qp-sidebar-muted: #5eead4;
-  --qp-sidebar-border: rgba(153, 246, 228, 0.12);
-  --qp-accent: #14b8a6;
-  --qp-accent-bg: #f0fdfa;
-}
-
-html[data-theme='indigo'] {
-  --qp-primary: #4f46e5;
-  --qp-primary-dark: #4338ca;
-  --qp-primary-light: #eef2ff;
-  --qp-primary-ring: rgba(79, 70, 229, 0.25);
-  --qp-sidebar-active: #3730a3;
-  --qp-sidebar-text: #c7d2fe;
-  --qp-sidebar-muted: #a5b4fc;
-  --qp-sidebar-border: rgba(199, 210, 254, 0.12);
-  --qp-accent: #6366f1;
-  --qp-accent-bg: #eef2ff;
-}
-
-html[data-theme='emerald'] {
-  --qp-primary: #059669;
-  --qp-primary-dark: #047857;
-  --qp-primary-light: #ecfdf5;
-  --qp-primary-ring: rgba(5, 150, 105, 0.25);
-  --qp-sidebar-active: #047857;
-  --qp-sidebar-text: #a7f3d0;
-  --qp-sidebar-muted: #6ee7b7;
-  --qp-sidebar-border: rgba(167, 243, 208, 0.12);
-  --qp-accent: #10b981;
-  --qp-accent-bg: #ecfdf5;
-}
-
-html[data-theme='rose'] {
-  --qp-primary: #e11d48;
-  --qp-primary-dark: #be123c;
-  --qp-primary-light: #fff1f2;
-  --qp-primary-ring: rgba(225, 29, 72, 0.25);
-  --qp-sidebar-active: #be123c;
-  --qp-sidebar-text: #fecdd3;
-  --qp-sidebar-muted: #fda4af;
-  --qp-sidebar-border: rgba(254, 205, 211, 0.12);
-  --qp-accent: #f43f5e;
-  --qp-accent-bg: #fff1f2;
-}
-
-html[data-theme='amber'] {
-  --qp-primary: #d97706;
-  --qp-primary-dark: #b45309;
-  --qp-primary-light: #fffbeb;
-  --qp-primary-ring: rgba(217, 119, 6, 0.25);
-  --qp-sidebar-active: #b45309;
-  --qp-sidebar-text: #fde68a;
-  --qp-sidebar-muted: #fcd34d;
-  --qp-sidebar-border: rgba(253, 230, 138, 0.14);
-  --qp-accent: #f59e0b;
-  --qp-accent-bg: #fffbeb;
-}
-
-html[data-theme='violet'] {
-  --qp-primary: #7c3aed;
-  --qp-primary-dark: #6d28d9;
-  --qp-primary-light: #f5f3ff;
-  --qp-primary-ring: rgba(124, 58, 237, 0.25);
-  --qp-sidebar-active: #5b21b6;
-  --qp-sidebar-text: #ddd6fe;
-  --qp-sidebar-muted: #c4b5fd;
-  --qp-sidebar-border: rgba(221, 214, 254, 0.12);
-  --qp-accent: #8b5cf6;
-  --qp-accent-bg: #f5f3ff;
-}
-
-html[data-theme='cyan'] {
-  --qp-primary: #0891b2;
-  --qp-primary-dark: #0e7490;
-  --qp-primary-light: #ecfeff;
-  --qp-primary-ring: rgba(8, 145, 178, 0.25);
-  --qp-sidebar-active: #0e7490;
-  --qp-sidebar-text: #a5f3fc;
-  --qp-sidebar-muted: #67e8f9;
-  --qp-sidebar-border: rgba(165, 243, 252, 0.12);
-  --qp-accent: #06b6d4;
-  --qp-accent-bg: #ecfeff;
-}
-
-/* custom: accent vars set inline from JS; keep blue fallbacks via :root */
-
-/* ─── Panel (sidebar shell) ──────────────────────────────────────────────────── */
-html[data-panel='slate'] {
-  --qp-sidebar-bg: #0f172a;
-  --qp-sidebar-hover: #1e293b;
-  --qp-sidebar-border: rgba(191, 219, 254, 0.1);
-  --qp-sidebar-active-text: #ffffff;
-}
-
-html[data-panel='ink'] {
-  --qp-sidebar-bg: #09090b;
-  --qp-sidebar-hover: #18181b;
-  --qp-sidebar-active: #3f3f46;
-  --qp-sidebar-text: #e4e4e7;
-  --qp-sidebar-muted: #a1a1aa;
-  --qp-sidebar-border: rgba(228, 228, 231, 0.1);
-  --qp-sidebar-active-text: #ffffff;
-}
-
-html[data-panel='light'] {
-  --qp-sidebar-bg: #f1f5f9;
-  --qp-sidebar-hover: #e2e8f0;
-  --qp-sidebar-active: var(--qp-primary);
-  --qp-sidebar-text: #334155;
-  --qp-sidebar-muted: #64748b;
-  --qp-sidebar-border: rgba(15, 23, 42, 0.08);
-  --qp-sidebar-active-text: #ffffff;
-}
-
-/* brand panel: vars from JS deriveBrandPanelVars */
-
-/* ─── Surface (content canvas) ───────────────────────────────────────────────── */
-html[data-surface='light'] {
-  --qp-surface: #f8fafc;
-  --qp-card: #ffffff;
-  --qp-border: #e2e8f0;
-}
-
-html[data-surface='contrast'] {
-  --qp-surface: #eef2f7;
-  --qp-card: #ffffff;
-  --qp-border: #cbd5e1;
-}
-
-/* soft surface: vars from JS */
-
-/* ─── Base Reset ─────────────────────────────────────────────────────────────── */
-/* ─── Density tokens — compact default; comfortable via [data-density] ──────── */
+/* ─── Density — comfortable (roomy) default; compact via [data-density] ───── */
 :root,
+html[data-density='comfortable'] {
+  --qp-header-h: 88px;
+  --qp-title-size: 22px;
+  --qp-nav-h: 42px;
+  --qp-sidebar-w: 232px;
+  --qp-sidebar-rail-w: 64px;
+  --qp-page-pad: 24px;
+  --qp-page-pad-x: 28px;
+  --qp-gap: 14px;
+  --qp-card-pad: 18px;
+  --qp-control-h: 40px;
+  --qp-control-h-sm: 32px;
+  --qp-control-px: 12px;
+  --qp-field-gap-x: 14px;
+  --qp-field-gap-y: 14px;
+  --qp-label-gap: 6px;
+  --qp-cell-py: 13px;
+  --qp-cell-px: 16px;
+  --qp-th-py: 13px;
+  --qp-font-body: 14px;
+  --qp-font-table: 14px;
+  --qp-font-label: 14px;
+  --qp-font-th: 13px;
+  --qp-radius: 9px;
+  --qp-radius-card: 16px;
+}
+
 html[data-density='compact'] {
-  --qp-header-h: 44px;
-  /* Room for long labels (In Process Withdrawal) + queue badge pills. */
-  --qp-sidebar-w: 228px;
-  --qp-sidebar-rail-w: 56px;
-  --qp-page-pad: 12px;
-  --qp-gap: 8px;
-  --qp-card-pad: 10px;
-  --qp-control-h: 32px;
-  --qp-control-h-sm: 26px;
+  --qp-header-h: 60px;
+  --qp-title-size: 18px;
+  --qp-nav-h: 34px;
+  --qp-page-pad: 14px;
+  --qp-page-pad-x: 16px;
+  --qp-gap: 10px;
+  --qp-card-pad: 12px;
+  --qp-control-h: 34px;
+  --qp-control-h-sm: 28px;
   --qp-control-px: 10px;
   --qp-field-gap-x: 12px;
   --qp-field-gap-y: 10px;
   --qp-label-gap: 4px;
-  --qp-cell-py: 6px;
-  --qp-cell-px: 10px;
-  --qp-th-py: 7px;
+  --qp-cell-py: 7px;
+  --qp-cell-px: 12px;
+  --qp-th-py: 8px;
   --qp-font-body: 13px;
-  --qp-font-label: 11px;
-  --qp-font-th: 10.5px;
-  --qp-radius: 6px;
-  --qp-radius-card: 8px;
+  --qp-font-table: 13px;
+  --qp-font-label: 13px;
+  --qp-font-th: 12.5px;
+  --qp-radius: 7px;
+  --qp-radius-card: 12px;
 }
 
-html[data-density='comfortable'] {
-  --qp-header-h: 52px;
-  --qp-page-pad: 16px;
-  --qp-gap: 12px;
-  --qp-card-pad: 14px;
-  --qp-control-h: 36px;
-  --qp-control-h-sm: 30px;
-  --qp-control-px: 12px;
-  --qp-field-gap-x: 16px;
-  --qp-field-gap-y: 14px;
-  --qp-label-gap: 6px;
-  --qp-cell-py: 9px;
-  --qp-cell-px: 14px;
-  --qp-th-py: 10px;
-  --qp-font-body: 13.5px;
-  --qp-font-th: 11px;
-  --qp-radius: 8px;
-  --qp-radius-card: 10px;
+@media (max-width: 720px) {
+  :root,
+  html[data-density='comfortable'] {
+    --qp-header-h: 70px;
+    --qp-title-size: 18px;
+    --qp-page-pad: 16px;
+    --qp-page-pad-x: 13px;
+  }
 }
 
 @media (pointer: coarse) {
-  :root,
   html[data-density='compact'] {
     --qp-control-h-sm: 32px;
   }
 }
 
+/* ─── Base ───────────────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -257,10 +204,10 @@ html[data-density='comfortable'] {
 }
 
 html {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--qp-font-sans);
+  /* FASTTAG: browser default smoothing renders text fuller than antialiased. */
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
 }
 
 html,
@@ -274,55 +221,46 @@ body {
 body {
   background-color: var(--qp-surface);
   color: var(--qp-text-primary);
+  font-size: var(--qp-font-body);
 }
 
-/* ─── Compact ERP Scrollbars ─────────────────────────────────────────────────── */
+/* ─── Scrollbars (neutral, thin) ─────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #93c5fd #f1f5f9;
+  scrollbar-color: var(--qp-border-dark) transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 3px;
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #93c5fd;
-  border-radius: 3px;
+  background: var(--qp-border-dark);
+  border-radius: 6px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #60a5fa;
+  background: #b9c0cb;
 }
 
-/* Sidebar uses darker scrollbar */
-nav *::-webkit-scrollbar-track {
-  background: var(--qp-sidebar-hover);
-}
-nav *::-webkit-scrollbar-thumb {
-  background: #334155;
-}
-
-/* ─── Autofill Overrides ─────────────────────────────────────────────────────── */
+/* ─── Autofill ───────────────────────────────────────────────────────────── */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-  box-shadow: 0 0 0 1000px #ffffff inset !important;
-  -webkit-text-fill-color: #0f172a !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--qp-card) inset !important;
+  box-shadow: 0 0 0 1000px var(--qp-card) inset !important;
+  -webkit-text-fill-color: var(--qp-text-primary) !important;
   transition: background-color 5000s ease-in-out 0s;
-  caret-color: #0f172a;
+  caret-color: var(--qp-text-primary);
 }
 
-
-/* ─── Number spinners hidden ─────────────────────────────────────────────────── */
+/* ─── Number spinners hidden ─────────────────────────────────────────────── */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -332,37 +270,82 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-/* ─── Focus Ring ─────────────────────────────────────────────────────────────── */
+/* ─── Focus ring (soft, navy) ────────────────────────────────────────────── */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--qp-primary);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--qp-primary);
+  box-shadow: 0 0 0 3px var(--qp-primary-ring);
 }
 
-/* ─── Checkbox Brand Theme ───────────────────────────────────────────────────── */
-input[type='checkbox']:checked {
+/* ─── Component classes (utilities can still override) ──────────────────── */
+@layer components {
+  /* Shared form control look for raw inputs that use the class. */
+  .qp-control {
+    height: var(--qp-control-h);
+    width: 100%;
+    border: 1px solid var(--qp-border);
+    border-radius: var(--qp-radius);
+    background-color: var(--qp-card);
+    color: var(--qp-text-primary);
+    padding: 0 var(--qp-control-px);
+    font-size: var(--qp-font-body);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .qp-control::placeholder {
+    color: #a3abb8;
+  }
+  .qp-control:hover:not(:disabled):not(:focus) {
+    border-color: var(--qp-border-dark);
+  }
+  .qp-control:focus {
+    outline: none;
+    border-color: var(--qp-primary);
+    box-shadow: 0 0 0 3px var(--qp-primary-ring);
+  }
+  .qp-control:disabled {
+    cursor: not-allowed;
+    background-color: var(--qp-muted-bg);
+    opacity: 0.8;
+  }
+
+  /* ─── Panels ─────────────────────────────────────────────────────────────── */
+  .qp-panel {
+    background-color: var(--qp-card);
+    border: 1px solid var(--qp-border);
+    border-radius: var(--qp-radius-card);
+  }
+}
+
+/* ─── Checkbox / radio ───────────────────────────────────────────────────── */
+input[type='checkbox'],
+input[type='radio'] {
   accent-color: var(--qp-primary);
 }
 
-/* ─── Shimmer Animation ──────────────────────────────────────────────────────── */
+/* ─── Shimmer ────────────────────────────────────────────────────────────── */
 @keyframes qp-shimmer {
-  0%   { background-position: -600px 0; }
-  100% { background-position: 600px 0; }
+  0% {
+    background-position: -600px 0;
+  }
+  100% {
+    background-position: 600px 0;
+  }
 }
 
 .qp-shimmer {
-  background: linear-gradient(90deg, #f1f5f9 0px, #e2e8f0 60px, #f1f5f9 120px);
+  background: linear-gradient(90deg, #f1f3f6 0px, #e8ebf0 60px, #f1f3f6 120px);
   background-size: 700px 100%;
   animation: qp-shimmer 1.6s ease-in-out infinite;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* ─── QP Table Utility Classes ───────────────────────────────────────────────── */
+/* ─── Tables (row dividers only) ─────────────────────────────────────────── */
 .qp-table {
   width: 100%;
-  font-size: var(--qp-font-body);
-  line-height: 1.4;
+  font-size: var(--qp-font-table);
+  line-height: 1.45;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -371,32 +354,30 @@ input[type='checkbox']:checked {
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: #f8fafc;
+  background-color: var(--qp-th-bg);
   padding: var(--qp-th-py) var(--qp-cell-px);
   text-align: left;
   font-size: var(--qp-font-th);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #64748b;
-  border-bottom: 1px solid var(--qp-border);
+  font-weight: 700;
+  color: var(--qp-th-text);
+  border-bottom: 1px solid var(--qp-row-border);
   white-space: nowrap;
 }
 
 .qp-table tbody td {
   padding: var(--qp-cell-py) var(--qp-cell-px);
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
+  border-bottom: 1px solid var(--qp-row-border);
+  color: var(--qp-text-primary);
   vertical-align: middle;
 }
 
 .qp-table--bordered thead th + th,
 .qp-table--bordered tbody td + td {
-  border-left: 1px solid #eef2f6;
+  border-left: 1px solid var(--qp-row-border);
 }
 
 .qp-table--striped tbody tr:nth-child(even of :not(.qp-expanded-row)) td {
-  background-color: #fbfcfe;
+  background-color: #fcfcfd;
 }
 
 .qp-table tbody tr {
@@ -404,7 +385,7 @@ input[type='checkbox']:checked {
 }
 
 .qp-table tbody tr:hover td {
-  background-color: var(--qp-primary-light);
+  background-color: var(--qp-row-hover);
 }
 
 .qp-table tbody tr:last-child td {
@@ -429,17 +410,17 @@ input[type='checkbox']:checked {
   font-feature-settings: 'tnum';
 }
 
-/* ─── Sidebar nav hover (replaces onMouseEnter/Leave JS) ─────────────────── */
+/* ─── Sidebar nav hover ──────────────────────────────────────────────────── */
 .qp-nav-item:not([data-active='true']):hover {
   background-color: var(--qp-sidebar-hover);
 }
 
 .qp-subnav-item:not([data-active='true']):hover {
   background-color: var(--qp-sidebar-hover);
-  opacity: 1;
+  color: var(--qp-sidebar-text);
 }
 
-/* ─── Logout button hover ─────────────────────────────────────────────────── */
+/* ─── Logout button hover ────────────────────────────────────────────────── */
 .qp-logout-btn:hover {
   background-color: var(--qp-danger-bg);
   color: var(--qp-danger);
@@ -448,7 +429,13 @@ input[type='checkbox']:checked {
 /* ─── Menu toggle pill hover ─────────────────────────────────────────────── */
 .qp-menu-pill[data-on='false']:hover {
   border-color: var(--qp-primary);
-  color: var(--qp-primary-dark);
+  color: var(--qp-primary);
   background-color: var(--qp-primary-light);
 }
 
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

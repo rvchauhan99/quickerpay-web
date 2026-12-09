@@ -63,10 +63,10 @@ function DetailRow({
 }) {
   if (!value) return null
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 py-1.5 last:border-b-0">
+    <div className="flex items-center justify-between gap-3 border-b border-qp-border py-1.5 last:border-b-0">
       <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className="break-all font-mono text-sm font-medium text-slate-900">{value}</p>
+        <p className="text-xs text-qp-subtle">{label}</p>
+        <p className="break-all font-mono text-sm font-medium text-qp-ink">{value}</p>
       </div>
       <CopyButton value={value} label={copyLabel} />
     </div>
@@ -189,18 +189,18 @@ export function MerchantPortalPayinPanel({
   }
 
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="mb-4 rounded-xl border border-qp-border bg-qp-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">Add Pay-In</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-sm font-bold text-qp-ink">Add Pay-In</h2>
+          <p className="text-xs text-qp-subtle">
             Enter amount, pay via QR or bank details, then submit the UTR
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+          className="text-xs font-semibold text-qp-subtle hover:text-qp-ink"
         >
           Close
         </button>
@@ -232,13 +232,13 @@ export function MerchantPortalPayinPanel({
 
       {view ? (
         <div className="mt-3 flex flex-col gap-3">
-          <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-center">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Amount</p>
-            <p className="text-2xl font-extrabold text-slate-900">
+          <div className="rounded-lg border border-qp-border bg-qp-muted px-3 py-2 text-center">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-qp-subtle">Amount</p>
+            <p className="text-2xl font-extrabold text-qp-ink">
               <MoneyDisplay amountMinor={view.amount_minor} />
             </p>
             <div className="mt-1 flex items-center justify-center gap-2">
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600">
+              <span className="rounded-md border border-qp-border bg-qp-card px-2 py-0.5 font-mono text-xs text-qp-ink-2">
                 {view.transaction_number}
               </span>
               <CopyButton value={view.transaction_number} label="Copy TXN ID" />
@@ -247,7 +247,7 @@ export function MerchantPortalPayinPanel({
 
           {awaitingMethod ? (
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-slate-900">Select payment option</p>
+              <p className="text-sm font-semibold text-qp-ink">Select payment option</p>
               {availableMethods.length === 0 ? (
                 <ErrorAlert message="No payment methods are available for this amount right now." />
               ) : (
@@ -267,25 +267,25 @@ export function MerchantPortalPayinPanel({
 
           {!awaitingMethod && method === 'UPI' ? (
             <div className="flex flex-col items-center gap-2">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="rounded-lg border border-slate-200 bg-white p-1.5">
+              <div className="rounded-xl border border-qp-border bg-qp-muted p-3">
+                <div className="rounded-lg border border-qp-border bg-qp-card p-1.5">
                   {qr ? (
                     <img src={qr} alt={`UPI QR for ${view.upi ?? ''}`} className="h-[148px] w-[148px]" />
                   ) : (
-                    <div className="flex h-[148px] w-[148px] items-center justify-center text-xs text-slate-400">
+                    <div className="flex h-[148px] w-[148px] items-center justify-center text-xs text-qp-subtle">
                       Generating QR…
                     </div>
                   )}
                 </div>
                 <div className="mt-2 flex items-center justify-center gap-2">
-                  <span className="truncate text-sm font-semibold text-slate-800">{view.upi}</span>
+                  <span className="truncate text-sm font-semibold text-qp-ink">{view.upi}</span>
                   <CopyButton value={view.upi} label="Copy UPI ID" />
                 </div>
               </div>
               {upiIntent ? (
                 <a
                   href={upiIntent}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white sm:hidden"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-qp-primary px-4 py-2.5 text-sm font-semibold text-white sm:hidden"
                 >
                   <Smartphone className="h-4 w-4" />
                   Open in UPI App
@@ -295,7 +295,7 @@ export function MerchantPortalPayinPanel({
           ) : null}
 
           {!awaitingMethod && method === 'MANUAL_BANK' ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 divide-y divide-slate-200/80">
+            <div className="rounded-xl border border-qp-border bg-qp-muted px-3 divide-y divide-qp-border">
               <DetailRow label="Account holder" value={instructions.account_holder_name} copyLabel="Copy account holder" />
               <DetailRow label="Account number" value={instructions.account_number} copyLabel="Copy account number" />
               <DetailRow label="IFSC Code" value={instructions.ifsc} copyLabel="Copy IFSC" />
@@ -305,16 +305,16 @@ export function MerchantPortalPayinPanel({
 
           {!awaitingMethod && method === 'USDT_TRC20' ? (
             <div className="flex flex-col items-center gap-2">
-              <div className="rounded-lg border border-slate-200 bg-white p-1.5">
+              <div className="rounded-lg border border-qp-border bg-qp-card p-1.5">
                 {qr ? (
                   <img src={qr} alt="USDT TRC20 deposit address QR" className="h-[148px] w-[148px]" />
                 ) : (
-                  <div className="flex h-[148px] w-[148px] items-center justify-center text-xs text-slate-400">
+                  <div className="flex h-[148px] w-[148px] items-center justify-center text-xs text-qp-subtle">
                     Generating QR…
                   </div>
                 )}
               </div>
-              <div className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 divide-y divide-slate-200/80">
+              <div className="w-full rounded-xl border border-qp-border bg-qp-muted px-3 divide-y divide-qp-border">
                 <DetailRow label="USDT address (TRC20)" value={instructions.address} copyLabel="Copy USDT address" />
                 <DetailRow label="Deposit reference" value={instructions.deposit_ref} copyLabel="Copy deposit reference" />
               </div>

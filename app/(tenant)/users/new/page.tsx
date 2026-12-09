@@ -1,5 +1,6 @@
 'use client'
 
+import { PageLoading } from '@/components/ui/PageHeader'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -82,7 +83,7 @@ export default function NewUserPage() {
       .catch(() => setSupervisorMenus([]))
   }, [role, supervisorId, accessToken, bankers])
 
-  if (!ready || !user) return <p className="p-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const creatableRoles: StaffCreatableRole[] =

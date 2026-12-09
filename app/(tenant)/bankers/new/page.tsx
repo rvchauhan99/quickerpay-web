@@ -1,5 +1,6 @@
 'use client'
 
+import { PageLoading } from '@/components/ui/PageHeader'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { PHASE_1_BANKER_MENUS, preferredGrantForMenu } from '@quickerpay/shared-types'
@@ -62,7 +63,7 @@ export default function NewBankerPage() {
       .catch(() => setAgents([]))
   }, [accessToken])
 
-  if (!ready || !user) return <p className="p-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
   if (user.role !== 'SUPER_ADMIN') return <ForbiddenPage permission="Banker Master (Super Admin only)" />
   if (!menus.some((grant) => grant.menu_code === 'USERS' && grant.can_create)) {

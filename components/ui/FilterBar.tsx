@@ -1,6 +1,19 @@
 'use client'
 
 import { Fragment, useState } from 'react'
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  BarChart3,
+  CircleAlert,
+  Clock3,
+  Landmark,
+  Percent,
+  ReceiptText,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from './Button'
 
 /* ─── FilterBar ─────────────────────────────────────────────────────────────── */
@@ -24,16 +37,9 @@ export function FilterBar({
   const [open, setOpen] = useState(true)
 
   return (
-    <div
-      className="mb-qp-gap rounded-qp-card border"
-      style={{
-        backgroundColor: 'var(--qp-card)',
-        borderColor: 'var(--qp-border)',
-        boxShadow: 'var(--qp-shadow-sm)',
-      }}
-    >
+    <div className="mb-qp-gap">
       <form
-        className="flex flex-wrap items-end gap-2 p-qp-card"
+        className="flex flex-wrap items-end gap-2.5"
         aria-label="Filters"
         onSubmit={(event) => {
           event.preventDefault()
@@ -41,13 +47,13 @@ export function FilterBar({
         }}
       >
         {open ? (
-          <div className="grid min-w-[min(100%,260px)] flex-1 grid-cols-2 items-end gap-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
+          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
             {children}
           </div>
         ) : (
-          <p className="flex-1 self-center text-xs" style={{ color: 'var(--qp-text-muted)' }}>Filters hidden</p>
+          <p className="flex-1 self-center text-[13px] text-qp-subtle">Filters hidden</p>
         )}
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button type="submit" size="md" icon={<SearchIcon />}>
             Apply
           </Button>
@@ -112,16 +118,33 @@ function ChevronIcon({ open }: { open: boolean }) {
   )
 }
 
-/* ─── StatCard ──────────────────────────────────────────────────────────────── */
+/* ─── StatCard ────────────────────────────────────────────────────────────────
+   Tinted card with an icon circle (green / amber / olive / slate / red).
+──────────────────────────────────────────────────────────────────────────── */
 export type StatTone = 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral'
 
-const STAT_TONE_COLOR: Record<StatTone, string> = {
-  primary: 'var(--qp-primary)',
-  info: 'var(--qp-info)',
-  success: 'var(--qp-success)',
-  warning: 'var(--qp-warning)',
-  danger: 'var(--qp-danger)',
-  neutral: '#64748b',
+const STAT_TONE_PALETTE: Record<StatTone, 'green' | 'amber' | 'olive' | 'slate' | 'red'> = {
+  success: 'green',
+  warning: 'amber',
+  primary: 'olive',
+  info: 'slate',
+  neutral: 'slate',
+  danger: 'red',
+}
+
+/** Icon picked from the card label so call sites stay unchanged. */
+function statIconFor(label: string): LucideIcon {
+  const l = label.toLowerCase()
+  if (/fail|reject|refund/.test(l)) return CircleAlert
+  if (/pay-?\s?out|withdraw/.test(l)) return ArrowUpRight
+  if (/pay-?\s?in|deposit/.test(l)) return ArrowDownLeft
+  if (/commission|charge|margin|net/.test(l)) return Percent
+  if (/hawala|transfer/.test(l)) return ArrowLeftRight
+  if (/utr/.test(l)) return ReceiptText
+  if (/operator|user/.test(l)) return Users
+  if (/pending|queue|processed/.test(l)) return Clock3
+  if (/balance|closing|account|dmw|credit|debit/.test(l)) return Landmark
+  return BarChart3
 }
 
 export function StatCard({
@@ -129,41 +152,54 @@ export function StatCard({
   href,
   tone = 'primary',
   hint,
+  icon,
   children,
 }: {
   label: string
   href?: string | undefined
   tone?: StatTone
   hint?: React.ReactNode
+  /** Override the label-derived icon. */
+  icon?: LucideIcon
   children: React.ReactNode
 }) {
-  const toneColor = STAT_TONE_COLOR[tone]
+  const t = STAT_TONE_PALETTE[tone]
+  const Icon = icon ?? statIconFor(label)
   const inner = (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <p className="truncate text-[11px] font-medium" style={{ color: toneColor }}>
-        {label}
-      </p>
-      <div className="truncate text-lg font-semibold leading-tight qp-tabular" style={{ color: `color-mix(in srgb, ${toneColor} 72%, #0f172a)` }}>
-        {children}
+    <>
+      <span
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12 [&_svg]:h-[19px] [&_svg]:w-[19px] sm:[&_svg]:h-[22px] sm:[&_svg]:w-[22px]"
+        style={{ backgroundColor: `var(--qp-tone-${t}-icon-bg)`, color: `var(--qp-tone-${t}-icon)` }}
+        aria-hidden="true"
+      >
+        <Icon size={22} strokeWidth={1.9} />
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <p
+          className="line-clamp-2 text-[10.5px] font-bold uppercase leading-tight tracking-[0.03em] sm:text-xs"
+          style={{ color: `var(--qp-tone-${t}-label)` }}
+        >
+          {label}
+        </p>
+        <div className="mt-1 truncate text-lg font-bold leading-tight tracking-[-0.02em] text-qp-ink qp-tabular sm:text-[22px]">
+          {children}
+        </div>
+        {hint ? <div className="mt-1 truncate text-xs text-qp-subtle">{hint}</div> : null}
       </div>
-      {hint ? (
-        <div className="truncate text-[10.5px]" style={{ color: 'var(--qp-text-secondary)' }}>{hint}</div>
-      ) : null}
-    </div>
+    </>
   )
 
-  const cls = 'block rounded-qp-card border px-qp-card py-2'
+  const cls = 'flex min-h-[96px] min-w-0 items-center gap-2.5 rounded-qp-card border p-3 sm:min-h-[110px] sm:gap-3.5 sm:p-4'
   const cardStyle: React.CSSProperties = {
-    backgroundColor: `color-mix(in srgb, ${toneColor} 18%, white)`,
-    borderColor: `color-mix(in srgb, ${toneColor} 34%, white)`,
-    boxShadow: 'var(--qp-shadow-sm)',
+    backgroundColor: `var(--qp-tone-${t}-bg)`,
+    borderColor: `var(--qp-tone-${t}-border)`,
   }
 
   if (href) {
     return (
       <a
         href={href}
-        className={`${cls} transition-shadow hover:shadow-[var(--qp-shadow-md)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--qp-primary)]`}
+        className={`${cls} transition-shadow hover:shadow-[var(--qp-shadow-md)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]`}
         style={cardStyle}
       >
         {inner}
@@ -213,7 +249,9 @@ export function pageWindow(page: number, lastPage: number): Array<number | 'gap'
 }
 
 const PAGER_BTN =
-  'flex h-qp-ctl-sm min-w-qp-ctl-sm items-center justify-center rounded-qp border px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[var(--qp-surface)]'
+  'flex h-qp-ctl-sm min-w-qp-ctl-sm items-center justify-center rounded-[8px] border px-2.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45'
+const PAGER_IDLE = 'border-qp-border bg-qp-card text-qp-ink-2 hover:bg-qp-muted'
+const PAGER_ACTIVE = 'border-qp-primary bg-qp-primary text-white cursor-default'
 
 export function DataTable({
   columns,
@@ -252,10 +290,7 @@ export function DataTable({
   const tableClass = ['qp-table', bordered ? 'qp-table--bordered' : '', striped ? 'qp-table--striped' : ''].join(' ')
 
   return (
-    <div
-      className="overflow-hidden rounded-qp-card border"
-      style={{ backgroundColor: 'var(--qp-card)', borderColor: 'var(--qp-border)', boxShadow: 'var(--qp-shadow-sm)' }}
-    >
+    <div className="overflow-hidden rounded-[15px] border border-qp-border bg-qp-card">
       <div className="overflow-auto" style={maxHeight ? { maxHeight } : undefined}>
         <table className={tableClass}>
           <thead>
@@ -313,9 +348,9 @@ export function DataTable({
                     >
                       <td
                         colSpan={columns.length}
-                        className="!p-2"
+                        className="!p-3"
                         style={{
-                          backgroundColor: 'var(--qp-surface)',
+                          backgroundColor: 'var(--qp-th-bg)',
                           borderTop: 'none',
                         }}
                       >
@@ -331,39 +366,34 @@ export function DataTable({
       </div>
 
       {pagination && onPage ? (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 px-qp-card py-1.5"
-          style={{ borderTop: '1px solid var(--qp-border)', backgroundColor: 'var(--qp-surface)' }}
-        >
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--qp-row-border)] px-4 py-3 sm:flex-row">
+          <div className="flex items-center gap-2.5">
             <select
-              className="h-qp-ctl-sm rounded-qp border px-1.5 text-[11.5px] font-medium"
-              style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
-              aria-label="Page size"
+              className="h-qp-ctl-sm rounded-[8px] border border-qp-border bg-qp-card px-2 text-[13px] font-medium text-qp-ink-2"
+              aria-label="Rows per page"
               value={pagination.page_size}
               onChange={(e) => onPageSize?.(Number(e.target.value))}
             >
               {[10, 25, 50, 100].map((size) => (
-                <option key={size} value={size}>{size} / page</option>
+                <option key={size} value={size}>{size}</option>
               ))}
             </select>
-            <span className="text-[11.5px] qp-tabular" style={{ color: 'var(--qp-text-muted)' }}>
+            <span className="whitespace-nowrap text-[13px] text-qp-subtle qp-tabular">
               {pagination.total === 0 ? '0–0' : `${start}–${end}`} of {pagination.total}
             </span>
           </div>
-          <nav className="flex items-center gap-1" aria-label="Pagination">
+          <nav className="flex max-w-full items-center gap-1 overflow-x-auto" aria-label="Pagination">
             <button
               type="button"
               disabled={pagination.page <= 1}
               onClick={() => onPage(pagination.page - 1)}
-              className={PAGER_BTN}
-              style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
+              className={`${PAGER_BTN} ${PAGER_IDLE}`}
             >
               Prev
             </button>
             {pageWindow(pagination.page, lastPage).map((item, index) =>
               item === 'gap' ? (
-                <span key={`gap-${index}`} className="px-1 text-[11.5px]" style={{ color: 'var(--qp-text-muted)' }} aria-hidden="true">
+                <span key={`gap-${index}`} className="px-1 text-[13px] text-qp-subtle" aria-hidden="true">
                   …
                 </span>
               ) : (
@@ -373,12 +403,7 @@ export function DataTable({
                   onClick={() => onPage(item)}
                   aria-current={item === pagination.page ? 'page' : undefined}
                   aria-label={`Page ${item}`}
-                  className={PAGER_BTN}
-                  style={
-                    item === pagination.page
-                      ? { borderColor: 'var(--qp-primary)', backgroundColor: 'var(--qp-primary)', color: '#fff' }
-                      : { borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }
-                  }
+                  className={`${PAGER_BTN} ${item === pagination.page ? PAGER_ACTIVE : PAGER_IDLE}`}
                 >
                   {item}
                 </button>
@@ -388,8 +413,7 @@ export function DataTable({
               type="button"
               disabled={pagination.page >= lastPage}
               onClick={() => onPage(pagination.page + 1)}
-              className={PAGER_BTN}
-              style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
+              className={`${PAGER_BTN} ${PAGER_IDLE}`}
             >
               Next
             </button>
@@ -403,15 +427,10 @@ export function DataTable({
 /* ─── TableSkeleton ─────────────────────────────────────────────────────────── */
 export function TableSkeleton() {
   return (
-    <div
-      className="space-y-1.5 rounded-qp-card border p-qp-card"
-      style={{ backgroundColor: 'var(--qp-card)', borderColor: 'var(--qp-border)', boxShadow: 'var(--qp-shadow-sm)' }}
-      role="status"
-      aria-label="Loading"
-    >
-      <div className="h-7 w-full rounded qp-shimmer" />
+    <div className="space-y-2 rounded-[15px] border border-qp-border bg-qp-card p-4" role="status" aria-label="Loading">
+      <div className="h-8 w-full qp-shimmer" />
       {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-        <div key={i} className="h-6 rounded qp-shimmer" style={{ opacity: 1 - i * 0.09 }} />
+        <div key={i} className="h-7 qp-shimmer" style={{ opacity: 1 - i * 0.09 }} />
       ))}
     </div>
   )
@@ -420,19 +439,15 @@ export function TableSkeleton() {
 /* ─── EmptyState ────────────────────────────────────────────────────────────── */
 export function EmptyState({ message, onClear }: { message: string; onClear?: () => void }) {
   return (
-    <div
-      className="flex flex-col items-center justify-center rounded-qp-card border px-4 py-6 text-center"
-      style={{ backgroundColor: 'var(--qp-card)', borderColor: 'var(--qp-border)', borderStyle: 'dashed' }}
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--qp-text-muted)', marginBottom: '6px' }}>
+    <div className="flex flex-col items-center justify-center rounded-[15px] border border-qp-border bg-qp-card px-4 py-11 text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mb-2 text-qp-subtle">
         <path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
       </svg>
-      <p className="text-xs font-medium" style={{ color: 'var(--qp-text-secondary)' }}>{message}</p>
+      <p className="text-[13px] text-qp-subtle">{message}</p>
       {onClear ? (
         <button
           type="button"
-          className="mt-2 text-xs font-medium underline transition-colors"
-          style={{ color: 'var(--qp-primary)' }}
+          className="mt-2 text-[13px] font-semibold text-qp-primary underline-offset-2 transition-colors hover:underline"
           onClick={onClear}
         >
           Clear filters
@@ -442,45 +457,36 @@ export function EmptyState({ message, onClear }: { message: string; onClear?: ()
   )
 }
 
-/* ─── StatusBadge ───────────────────────────────────────────────────────────── */
-export function StatusBadge({ status }: { status: string }) {
-  let dotColor: string
-  let bgColor: string
-  let textColor: string
+/* ─── StatusBadge ─────────────────────────────────────────────────────────────
+   Rounded pill. Label text always shown, so status is never colour-only.
+──────────────────────────────────────────────────────────────────────────── */
+type BadgeTone = 'success' | 'danger' | 'warning' | 'info' | 'neutral'
 
+const BADGE_STYLE: Record<BadgeTone, { bg: string; fg: string }> = {
+  success: { bg: 'var(--qp-success-bg)', fg: 'var(--qp-success)' },
+  danger: { bg: 'var(--qp-danger-bg)', fg: 'var(--qp-danger)' },
+  warning: { bg: 'var(--qp-warning-bg)', fg: 'var(--qp-warning)' },
+  info: { bg: 'var(--qp-info-bg)', fg: 'var(--qp-info)' },
+  neutral: { bg: 'var(--qp-btn-secondary-bg)', fg: 'var(--qp-text-secondary)' },
+}
+
+function badgeTone(status: string): BadgeTone {
   const s = status.toUpperCase()
-  if (s === 'SUCCESS' || s === 'COMPLETED' || s === 'ACTIVE' || s === 'VERIFIED' || s === 'ONLINE') {
-    dotColor = 'var(--qp-success)'
-    bgColor = 'var(--qp-success-bg)'
-    textColor = '#065f46'
-  } else if (s === 'FAILED' || s === 'REJECTED' || s === 'CANCELLED' || s === 'DISABLED' || s === 'CLOSED' || s === 'DELETED' || s === 'REVERSED') {
-    dotColor = 'var(--qp-danger)'
-    bgColor = 'var(--qp-danger-bg)'
-    textColor = '#991b1b'
-  } else if (s === 'EXPIRED') {
-    dotColor = 'var(--qp-warning)'
-    bgColor = 'var(--qp-warning-bg)'
-    textColor = '#92400e'
-  } else if (s === 'PENDING_APPROVAL' || s === 'PENDING' || s === 'UNMATCHED' || s === 'OFFLINE' || s === 'INITIATE' || s === 'REFUND') {
-    dotColor = 'var(--qp-warning)'
-    bgColor = 'var(--qp-warning-bg)'
-    textColor = '#92400e'
-  } else if (s === 'PROCESSING' || s === 'IN_PROGRESS' || s === 'IN_PROCESS' || s === 'ASSIGNED') {
-    dotColor = 'var(--qp-info)'
-    bgColor = 'var(--qp-info-bg)'
-    textColor = '#155e75'
-  } else {
-    dotColor = 'var(--qp-text-muted)'
-    bgColor = '#f1f5f9'
-    textColor = 'var(--qp-text-secondary)'
-  }
+  if (['SUCCESS', 'COMPLETED', 'ACTIVE', 'VERIFIED', 'ONLINE'].includes(s)) return 'success'
+  if (['FAILED', 'REJECTED', 'CANCELLED', 'DISABLED', 'CLOSED', 'DELETED', 'REVERSED'].includes(s)) return 'danger'
+  if (['EXPIRED', 'PENDING_APPROVAL', 'PENDING', 'UNMATCHED', 'OFFLINE', 'INITIATE', 'REFUND'].includes(s)) return 'warning'
+  if (['PROCESSING', 'IN_PROGRESS', 'IN_PROCESS', 'ASSIGNED'].includes(s)) return 'info'
+  return 'neutral'
+}
 
+export function StatusBadge({ status }: { status: string }) {
+  const { bg, fg } = BADGE_STYLE[badgeTone(status)]
   return (
     <span
-      className="inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-px text-[10.5px] font-semibold"
-      style={{ backgroundColor: bgColor, color: textColor }}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[11px] font-bold"
+      style={{ backgroundColor: bg, color: fg }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor }} />
+      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: fg }} aria-hidden="true" />
       {status.replaceAll('_', ' ')}
     </span>
   )
@@ -522,8 +528,8 @@ export function Toast({ message }: { message: string | null }) {
   return (
     <div
       role="status"
-      className="mb-qp-gap flex items-center gap-2 rounded-qp border px-3 py-2 text-xs font-medium"
-      style={{ backgroundColor: 'var(--qp-success-bg)', borderColor: 'var(--qp-success-border)', color: '#065f46' }}
+      className="mb-qp-gap flex items-center gap-2 rounded-qp border px-3.5 py-2.5 text-[13px] font-medium"
+      style={{ backgroundColor: 'var(--qp-success-bg)', borderColor: 'var(--qp-success-border)', color: 'var(--qp-success)' }}
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>

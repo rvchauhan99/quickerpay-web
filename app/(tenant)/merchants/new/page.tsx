@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import type { BankAdminMode, GatewaySecretReveal } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, ErrorAlert, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, ErrorAlert, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { FormShell } from '@/components/forms/FormShell'
 import { FormSection } from '@/components/forms/FormSection'
 import { FormGrid } from '@/components/forms/FormGrid'
@@ -58,7 +58,7 @@ export default function NewMerchantPage() {
       .catch(() => setAgents([]))
   }, [accessToken])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const activeAdmins = admins.filter((row) => row.role === 'BANKER' && row.status === 'ACTIVE')

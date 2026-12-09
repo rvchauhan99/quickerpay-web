@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { PlatformShell } from '@/components/layout/PlatformShell'
+import { buttonClassName } from '@/components/ui/Button'
 import { useCallback, useEffect, useState } from 'react'
 import { DataTable, EmptyState, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
@@ -87,13 +89,7 @@ export default function PlatformTenantsPage() {
   }
 
   return (
-    <main className="p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <h1 className="text-sm font-semibold">Tenants</h1>
-        <Link className="text-xs underline" href="/platform/health">
-          Database health
-        </Link>
-      </div>
+    <PlatformShell title="Tenants">
       {!token ? (
         <form
           className="mb-3 flex flex-wrap items-end gap-1.5"
@@ -114,11 +110,11 @@ export default function PlatformTenantsPage() {
         <FormField label="Search">
           <Input placeholder="name or slug" value={q} onChange={(event) => setQ(event.target.value)} aria-label="Search" />
         </FormField>
-        <Link className="h-7 rounded border border-zinc-300 px-2 text-xs leading-7" href="/platform/tenants/new">
+        <Link className={buttonClassName('primary', 'sm')} href="/platform/tenants/new">
           Create tenant
         </Link>
       </FilterBar>
-      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-qp-danger">{error}</p> : null}
       {loading ? (
         <TableSkeleton />
       ) : (
@@ -152,6 +148,6 @@ export default function PlatformTenantsPage() {
           empty={<EmptyState message="No tenants" />}
         />
       )}
-    </main>
+    </PlatformShell>
   )
 }

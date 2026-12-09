@@ -33,10 +33,10 @@ export function DrawerSectionNav({
             type="button"
             onClick={() => onChange(section.id)}
             aria-current={active ? 'page' : undefined}
-            className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qp-primary)]"
+            className="flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-[var(--qp-sidebar-hover)] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]"
             style={{
-              backgroundColor: active ? 'var(--qp-primary-muted, #eff6ff)' : 'transparent',
-              color: active ? 'var(--qp-primary-dark)' : 'var(--qp-text)',
+              backgroundColor: active ? 'var(--qp-sidebar-active)' : undefined,
+              color: active ? 'var(--qp-sidebar-active-text)' : 'var(--qp-sidebar-text)',
             }}
           >
             <span className="min-w-0 truncate">{section.label}</span>
@@ -45,7 +45,7 @@ export function DrawerSectionNav({
                 className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
                 style={{
                   backgroundColor: active ? 'var(--qp-primary)' : 'var(--qp-border)',
-                  color: active ? '#fff' : 'var(--qp-text-muted)',
+                  color: active ? 'var(--qp-card)' : 'var(--qp-text-muted)',
                 }}
               >
                 {section.badge}
