@@ -132,13 +132,13 @@
 /* ─── Density — comfortable (roomy) default; compact via [data-density] ───── */
 :root,
 html[data-density='comfortable'] {
-  --qp-header-h: 72px;
+  --qp-header-h: 60px;
   --qp-title-size: 20px;
   --qp-nav-h: 42px;
   --qp-sidebar-w: 232px;
   --qp-sidebar-rail-w: 64px;
-  --qp-page-pad: 24px;
-  --qp-page-pad-x: 28px;
+  --qp-page-pad: 16px;
+  --qp-page-pad-x: 20px;
   --qp-gap: 14px;
   --qp-card-pad: 18px;
   --qp-control-h: 40px;

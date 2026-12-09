@@ -19,3 +19,9 @@ export function useRegisterPageBack(active = true) {
     return () => register(-1)
   }, [register, active])
 }
+
+/**
+ * Element in the AppShell top bar (right of the title) where PageHeader portals its
+ * primary action, e.g. "Create Banker", so the page body starts with filters/content.
+ */
+export const HeaderActionsSlotContext = createContext<HTMLElement | null>(null)
