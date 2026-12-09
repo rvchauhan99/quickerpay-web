@@ -1,8 +1,10 @@
 'use client'
 
 import { Fragment, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
@@ -14,6 +16,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { useRegisterPageBack } from '@/lib/pageBack'
 import { Button } from './Button'
 
 /* ─── FilterBar ─────────────────────────────────────────────────────────────── */
@@ -35,9 +38,14 @@ export function FilterBar({
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(true)
+  const router = useRouter()
+  const pathname = usePathname()
+  /* Dashboard is the landing screen, so there is nowhere in the console to go back to. */
+  const showBack = pathname !== '/dashboard'
+  useRegisterPageBack(showBack)
 
   return (
-    <div className="mb-qp-gap">
+    <div className="mb-qp-gap rounded-[15px] border border-qp-border bg-qp-card p-4">
       <form
         className="flex flex-wrap items-end gap-2.5"
         aria-label="Filters"
@@ -47,13 +55,28 @@ export function FilterBar({
         }}
       >
         {open ? (
-          <div className="grid min-w-[min(100%,260px)] flex-1 basis-full grid-cols-2 xl:basis-0 items-end gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
+          /* Fields are flex items of the form: they fill each line first and the
+             button group takes the space left at the end of the last line. */
+          <div className="contents [&>*]:min-w-0 [&>*]:max-w-[300px] [&>*]:flex-[1_1_150px]">
             {children}
           </div>
         ) : (
           <p className="flex-1 self-center text-[13px] text-qp-subtle">Filters hidden</p>
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2 xl:flex-nowrap">
+          {showBack ? (
+            <Button
+              variant="secondary"
+              size="md"
+              icon={<ArrowLeft size={14} strokeWidth={2.25} aria-hidden="true" />}
+              onClick={() => {
+                if (window.history.length > 1) router.back()
+                else router.push('/dashboard')
+              }}
+            >
+              Back
+            </Button>
+          ) : null}
           <Button type="submit" size="md" icon={<SearchIcon />}>
             Apply
           </Button>
@@ -293,7 +316,7 @@ export function DataTable({
   const tableClass = ['qp-table', bordered ? 'qp-table--bordered' : '', striped ? 'qp-table--striped' : ''].join(' ')
 
   return (
-    <div className="overflow-hidden rounded-[15px] border border-qp-border bg-qp-card">
+    <div className="overflow-hidden rounded-[15px] border border-[var(--qp-grid-border)] bg-qp-card">
       <div className="overflow-auto" style={maxHeight ? { maxHeight } : undefined}>
         <table className={tableClass}>
           <thead>
