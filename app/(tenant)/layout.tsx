@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
-import { Toaster } from 'sonner'
+import { BrandMark } from '@/components/brand/BrandMark'
 import { SessionProvider, useSession } from '@/lib/session'
 import { LiveStreamProvider } from '@/lib/live/LiveStreamProvider'
 import { useOperationalStateSync } from '@/lib/live/useOperationalStateSync'
@@ -16,7 +16,6 @@ export default function TenantGroupLayout({ children }: { children: React.ReactN
           <SessionGate>{children}</SessionGate>
         </LiveStreamProvider>
       </SessionProvider>
-      <Toaster position="top-right" richColors closeButton duration={4000} />
     </NuqsAdapter>
   )
 }
@@ -56,13 +55,16 @@ function OperationalStateSync() {
 
 function FullScreenSpinner() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4" style={{ backgroundColor: 'var(--qp-card)' }}>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-qp-surface">
       <div className="flex flex-col items-center gap-3">
-        <div className="relative flex h-[4.75rem] w-[4.75rem] items-center justify-center">
-          <div className="absolute inset-0 animate-spin rounded-full border-4" style={{ borderColor: 'var(--qp-border)', borderTopColor: 'var(--qp-primary)' }} />
-          <span className="text-[11px] font-bold leading-none tracking-tight" style={{ color: 'var(--qp-primary)' }}>SAFEPAY</span>
+        <div className="relative flex h-16 w-16 items-center justify-center">
+          <div
+            className="absolute inset-0 animate-spin rounded-full border-[3px]"
+            style={{ borderColor: 'var(--qp-border)', borderTopColor: 'var(--qp-primary)' }}
+          />
+          <BrandMark size={22} />
         </div>
-        <p className="text-sm" style={{ color: 'var(--qp-text-muted)' }}>Loading…</p>
+        <p className="text-sm text-qp-subtle">Loading…</p>
       </div>
     </div>
   )

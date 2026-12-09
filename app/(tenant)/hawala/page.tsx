@@ -11,7 +11,7 @@ import type {
 import { HAWALA_PARTY_KINDS, HAWALA_STATUSES } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, StatusBadge } from '@/components/ui/FilterBar'
 import { FormField } from '@/components/forms/FormField'
 import { HawalaEntryForm } from '@/components/forms/HawalaEntryForm'
@@ -194,7 +194,7 @@ export default function HawalaPage() {
     void loadDirectories()
   }, [ready, user, menus, loadHistory, loadDirectories, router])
 
-  if (!ready) return <p className="p-qp-card text-sm text-zinc-500">Loading</p>
+  if (!ready) return <PageLoading />
   if (!user) return null
   if (!hasMenu(menus, 'HAWALA')) return <ForbiddenPage permission="HAWALA.can_view" />
 
@@ -422,8 +422,8 @@ export default function HawalaPage() {
                 <span
                   className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${
                     direction === 'DEBIT'
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-emerald-100 text-emerald-700'
+                      ? 'bg-qp-danger-bg text-qp-danger'
+                      : 'bg-qp-success-bg text-qp-success'
                   }`}
                 >
                   {direction === 'DEBIT' ? 'DEBIT (RECEIVER)' : 'CREDIT (GIVER)'}
@@ -444,7 +444,7 @@ export default function HawalaPage() {
               row.direction_rule === 'LEGACY' ? (
                 <span title="Posted before Debit = From. Payer balance moved down.">
                   {kindLabel(opsDebit.kind)}: {opsDebit.label}{' '}
-                  <span className="text-[10px] font-semibold text-amber-700">LEGACY</span>
+                  <span className="text-[10px] font-semibold text-qp-warning">LEGACY</span>
                 </span>
               ) : (
                 `${kindLabel(opsDebit.kind)}: ${opsDebit.label}`

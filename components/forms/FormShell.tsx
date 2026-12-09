@@ -51,22 +51,10 @@ export function FormShell({
   const maxWidth = MAX_WIDTH[width ?? (wide ? 'wide' : 'full')]
 
   return (
-    <div
-      className="rounded-qp-card border"
-      style={{
-        backgroundColor: 'var(--qp-card)',
-        borderColor: 'var(--qp-border)',
-        boxShadow: 'var(--qp-shadow-sm)',
-        maxWidth,
-      }}
-    >
+    <div className="qp-panel" style={{ maxWidth }}>
       {title ? (
-        <div
-          className="flex items-center gap-2 border-b px-qp-card py-2"
-          style={{ borderColor: 'var(--qp-border)' }}
-        >
-          <span className="h-3.5 w-1 rounded-full" style={{ backgroundColor: 'var(--qp-primary)' }} aria-hidden="true" />
-          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--qp-text-primary)' }}>{title}</h3>
+        <div className="flex items-center border-b border-[var(--qp-row-border)] px-qp-card py-3.5">
+          <h3 className="text-[15px] font-semibold text-qp-ink">{title}</h3>
         </div>
       ) : null}
 
@@ -82,16 +70,13 @@ export function FormShell({
         {children}
 
         {showFooter ? (
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 border-t pt-qp-card"
-            style={{ borderColor: 'var(--qp-border)' }}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--qp-row-border)] pt-qp-card">
             <ErrorAlert message={error ?? null} />
             {actions ? (
-              <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">{actions}</div>
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>
             ) : null}
             {showDefaultActions ? (
-              <div className="ml-auto flex items-center gap-1.5">
+              <div className="ml-auto flex items-center gap-2">
                 {onCancel ? (
                   <Button variant="secondary" onClick={onCancel} disabled={loading}>
                     Cancel
@@ -124,21 +109,12 @@ export function InlineCreatePanel({
   children: React.ReactNode
 }) {
   return (
-    <div
-      className="mb-qp-gap rounded-qp-card border border-t-2 p-qp-card"
-      style={{
-        backgroundColor: 'var(--qp-card)',
-        borderColor: 'var(--qp-border)',
-        borderTopColor: 'var(--qp-primary)',
-        boxShadow: 'var(--qp-shadow-sm)',
-      }}
-    >
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs font-semibold" style={{ color: 'var(--qp-primary-dark)' }}>{title}</p>
+    <div className="qp-panel mb-qp-gap p-qp-card">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[15px] font-semibold text-qp-ink">{title}</p>
         <button
           type="button"
-          className="flex h-6 w-6 items-center justify-center rounded-qp text-xs transition-colors hover:bg-[var(--qp-surface)]"
-          style={{ color: 'var(--qp-text-muted)' }}
+          className="flex h-7 w-7 items-center justify-center rounded-qp text-qp-subtle transition-colors hover:bg-qp-muted hover:text-qp-ink"
           onClick={onCancel}
           aria-label="Close"
         >

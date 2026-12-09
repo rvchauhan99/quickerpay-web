@@ -7,3 +7,8 @@ export function brandName(): string {
     (process.env.NEXT_PUBLIC_QP_BRAND_NAME ?? 'SAFEPAY247').trim() || 'SAFEPAY247'
   ).toUpperCase()
 }
+
+/** True when the host runs the SafePay247 brand, whose logo artwork ships in public/brand. */
+export function isSafePay247Brand(): boolean {
+  return brandName() === 'SAFEPAY247'
+}

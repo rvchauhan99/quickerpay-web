@@ -11,7 +11,7 @@ import type {
   PayoutBankerMode,
 } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { RateInput } from '@/components/forms/RateInput'
 import { DataTable, EmptyState, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormShell } from '@/components/forms/FormShell'
@@ -218,7 +218,7 @@ export default function MerchantDetailPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const canEdit = hasMenu(menus, 'MERCHANTS', 'can_edit')
@@ -705,7 +705,7 @@ export default function MerchantDetailPage() {
                 style={{
                   borderColor: 'var(--qp-border)',
                   color: 'var(--qp-text-secondary)',
-                  backgroundColor: '#fff',
+                  backgroundColor: 'var(--qp-card)',
                 }}
               >
                 <Settings className="h-4 w-4" aria-hidden="true" />
@@ -820,7 +820,7 @@ export default function MerchantDetailPage() {
                   <option value="SELECTED">Selected {bankerLabel({ plural: true })}</option>
                 </Select>
                 {bankAdminMode === 'SELECTED' && (
-                  <div className="mt-2 flex max-h-32 flex-col gap-1 overflow-y-auto rounded border bg-white p-2">
+                  <div className="mt-2 flex max-h-32 flex-col gap-1 overflow-y-auto rounded border bg-qp-card p-2">
                     {activeAdmins.map((admin) => (
                       <label key={admin.id} className="flex items-center gap-2 text-sm">
                         <input
@@ -906,7 +906,7 @@ export default function MerchantDetailPage() {
             ) : null}
             <div
               className="mt-qp-gap flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2"
-              style={{ borderColor: 'var(--qp-border)', backgroundColor: '#f8fafc' }}
+              style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-th-bg)' }}
               aria-label={`${merchantLabel()} status`}
             >
               <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--qp-text-muted)' }}>
@@ -941,7 +941,7 @@ export default function MerchantDetailPage() {
               ) : (
                 <span
                   className="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium"
-                  style={{ backgroundColor: '#fff', color: 'var(--qp-text-muted)', border: '1px solid var(--qp-border)' }}
+                  style={{ backgroundColor: 'var(--qp-card)', color: 'var(--qp-text-muted)', border: '1px solid var(--qp-border)' }}
                 >
                   Panel off
                 </span>
@@ -1151,7 +1151,7 @@ export default function MerchantDetailPage() {
                       <RateInput id="agent-payout" valueBp={agentPayoutBp} onChangeBp={setAgentPayoutBp} />
                     </FormField>
                     <FormField label="Residual ceiling (PAY-IN)">
-                      <p className="text-sm text-zinc-600">
+                      <p className="text-sm text-qp-ink-2">
                         Exchange {payinBp} bp − Agent {agentPayinBp} bp ={' '}
                         <strong>{Math.max(0, payinBp - agentPayinBp)} bp</strong> max for Bankers
                       </p>
@@ -1311,7 +1311,7 @@ export default function MerchantDetailPage() {
                           style={{
                             borderColor: 'var(--qp-border)',
                             color: 'var(--qp-text-secondary)',
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--qp-card)',
                           }}
                         >
                           {updateCredsOpen ? 'Cancel' : 'Change credentials'}
@@ -1335,7 +1335,7 @@ export default function MerchantDetailPage() {
                     {canEdit && updateCredsOpen ? (
                       <div
                         className="mt-3 rounded-lg border p-3"
-                        style={{ borderColor: 'var(--qp-border)', backgroundColor: '#f8fafc' }}
+                        style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-th-bg)' }}
                       >
                         <FormGrid cols={2}>
                           <FormField label="Username" required>
@@ -1475,7 +1475,7 @@ export default function MerchantDetailPage() {
                           style={{
                             borderColor: 'var(--qp-border)',
                             color: 'var(--qp-text-secondary)',
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--qp-card)',
                           }}
                         >
                           {criciUpdateOpen ? 'Cancel' : 'Change credentials'}
@@ -1499,7 +1499,7 @@ export default function MerchantDetailPage() {
                     {canEdit && criciUpdateOpen ? (
                       <div
                         className="mt-3 rounded-lg border p-3"
-                        style={{ borderColor: 'var(--qp-border)', backgroundColor: '#f8fafc' }}
+                        style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-th-bg)' }}
                       >
                         <FormGrid cols={2}>
                           <FormField label="Username" required>

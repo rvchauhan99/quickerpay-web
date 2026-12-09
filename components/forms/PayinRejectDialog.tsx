@@ -71,7 +71,7 @@ export function PayinRejectDialog({
           <button
             type="button"
             className="inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium"
-            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: '#fff' }}
+            style={{ borderColor: 'var(--qp-border)', color: 'var(--qp-text-secondary)', backgroundColor: 'var(--qp-card)' }}
             onClick={onClose}
           >
             Cancel
@@ -97,7 +97,7 @@ export function PayinRejectDialog({
           className="min-h-[80px] w-full rounded-lg border px-3 py-2 text-sm"
           style={{
             borderColor: 'var(--qp-border)',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--qp-card)',
             color: 'var(--qp-text-primary)',
           }}
           value={reason}

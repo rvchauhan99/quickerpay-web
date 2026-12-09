@@ -7,7 +7,7 @@ import { USER_STATUSES } from '@quickerpay/shared-types'
 import { roleLabel } from '@/lib/labels'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { ExportButton, FilterBar, StatusBadge, TableSkeleton, DataTable, EmptyState } from '@/components/ui/FilterBar'
 import { IconButton } from '@/components/ui/IconButton'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -66,7 +66,7 @@ export default function BankersPage() {
     if (ready && allowed && canManageBankers) void load()
   }, [ready, allowed, canManageBankers, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
   if (!canManageBankers) return <ForbiddenPage permission="Banker Master (Super Admin or Admin)" />
 

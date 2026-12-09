@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import type { TransactionDetail } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { DataTable, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
+import { DataTable, EmptyState, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { apiRequest, ApiClientError } from '@/lib/api'
 import { formatDateTimeIst } from '@/lib/datetime'
 import { MoneyDisplay, RateDisplay } from '@/lib/money'
 import { useTenantScreen } from '@/lib/useTenantScreen'
+import { ErrorAlert, PageHeader, PageLoading } from '@/components/ui/PageHeader'
 
 export default function TransactionDetailPage() {
   const params = useParams<{ id: string }>()
@@ -23,20 +24,24 @@ export default function TransactionDetailPage() {
       .catch((caught) => setError(caught instanceof ApiClientError ? `${caught.message}${caught.requestId ? ` (${caught.requestId})` : ''}` : 'Not found'))
   }, [accessToken, allowed, params.id])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (
     <AppShell title={detail ? `Transaction ${detail.reference}` : 'Transaction'} role={user.role} menus={menus}>
-      {error ? <p className="text-xs text-red-700">{error}</p> : null}
+      <PageHeader backHref="/transactions" backLabel="Transactions" />
+      <ErrorAlert message={error} />
       {!detail && !error ? <TableSkeleton /> : null}
       {detail ? (
-        <div className="space-y-3">
-          <p className="text-xs">
-            {detail.type} <StatusBadge status={detail.status} /> <MoneyDisplay amountMinor={detail.amount_minor} /> UTR {detail.utr ?? '—'}
-          </p>
+        <div className="space-y-5">
+          <section className="qp-panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
+            <Fact label="Type">{detail.type}</Fact>
+            <Fact label="Status"><StatusBadge status={detail.status} /></Fact>
+            <Fact label="Amount"><MoneyDisplay amountMinor={detail.amount_minor} /></Fact>
+            <Fact label="UTR">{detail.utr ?? '—'}</Fact>
+          </section>
           <section>
-            <h2 className="mb-1 text-[10px] uppercase text-zinc-500">Events</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Events</h2>
             <DataTable
               columns={[
                 { key: 'when', heading: 'TIME' },
@@ -52,11 +57,11 @@ export default function TransactionDetailPage() {
                 to: row.to_status,
                 reason: row.reason ?? '—',
               }))}
-              empty={<p className="text-xs text-zinc-500">No events</p>}
+              empty={<EmptyState message="No events" />}
             />
           </section>
           <section>
-            <h2 className="mb-1 text-[10px] uppercase text-zinc-500">Ledger</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Ledger</h2>
             <DataTable
               columns={[
                 { key: 'when', heading: 'DATE & TIME' },
@@ -72,23 +77,24 @@ export default function TransactionDetailPage() {
                 balance: <MoneyDisplay amountMinor={row.balance_after_minor} />,
                 remark: row.remark ?? '—',
               }))}
-              empty={<p className="text-xs text-zinc-500">No ledger lines</p>}
+              empty={<EmptyState message="No ledger lines" />}
             />
           </section>
           <section>
-            <h2 className="mb-1 text-[10px] uppercase text-zinc-500">Commission</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Commission</h2>
             {detail.commission ? (
-              <p className="text-xs">
-                {detail.commission.rate_kind} merchant <RateDisplay rateBp={detail.commission.merchant_rate_bp} /> admin{' '}
-                <RateDisplay rateBp={detail.commission.banker_rate_bp} /> amount{' '}
-                <MoneyDisplay amountMinor={detail.commission.banker_commission_minor} />
-              </p>
+              <div className="qp-panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
+                <Fact label="Rate kind">{detail.commission.rate_kind}</Fact>
+                <Fact label="Merchant rate"><RateDisplay rateBp={detail.commission.merchant_rate_bp} /></Fact>
+                <Fact label="Admin rate"><RateDisplay rateBp={detail.commission.banker_rate_bp} /></Fact>
+                <Fact label="Amount"><MoneyDisplay amountMinor={detail.commission.banker_commission_minor} /></Fact>
+              </div>
             ) : (
-              <p className="text-xs text-zinc-500">No snapshot</p>
+              <EmptyState message="No snapshot" />
             )}
           </section>
           <section>
-            <h2 className="mb-1 text-[10px] uppercase text-zinc-500">Audit</h2>
+            <h2 className="mb-2 text-sm font-semibold text-qp-ink">Audit</h2>
             <DataTable
               columns={[
                 { key: 'when', heading: 'TIME' },
@@ -100,11 +106,21 @@ export default function TransactionDetailPage() {
                 action: row.action,
                 actor: row.actor_id ?? '—',
               }))}
-              empty={<p className="text-xs text-zinc-500">No audit rows</p>}
+              empty={<EmptyState message="No audit rows" />}
             />
           </section>
         </div>
       ) : null}
     </AppShell>
+  )
+}
+
+/** One label/value pair in a detail summary panel. */
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs font-semibold uppercase tracking-wide text-qp-subtle">{label}</p>
+      <div className="mt-1 truncate text-sm font-semibold text-qp-ink">{children}</div>
+    </div>
   )
 }

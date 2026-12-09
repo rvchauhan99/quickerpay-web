@@ -6,7 +6,7 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { Pagination, TransactionListItem } from '@quickerpay/shared-types'
 import { TRANSACTION_TYPES } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, FilterBar, StatusBadge, TableSkeleton, EmptyState, ExportButton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
 import { Select } from '@/components/forms/Select'
@@ -68,7 +68,7 @@ export default function TransactionsPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (

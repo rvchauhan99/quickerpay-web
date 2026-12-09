@@ -6,7 +6,7 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { BankAccountDetail, LedgerStatement } from '@quickerpay/shared-types'
 import { LEDGER_DIRECTIONS, LEDGER_EVENT_TYPES } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormField } from '@/components/forms/FormField'
 import { Input } from '@/components/forms/Input'
@@ -85,7 +85,7 @@ export default function BankTransactionsHistoryPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const title = bank ? `Ledger - ${bank.label}` : 'Ledger'

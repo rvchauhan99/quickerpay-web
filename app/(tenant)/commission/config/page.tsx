@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClassName } from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import type { AdminRate, MerchantDetail, MerchantListItem, UserListItem } from '@quickerpay/shared-types'
@@ -13,6 +14,7 @@ import { apiListRequest, apiRequest, ApiClientError, formError } from '@/lib/api
 import { agentLabel, bankerLabel, merchantLabel } from '@/lib/labels'
 import { RateDisplay } from '@/lib/money'
 import { hasMenu, useSession } from '@/lib/session'
+import { PageLoading } from '@/components/ui/PageHeader'
 
 export default function CommissionConfigPage() {
   const router = useRouter()
@@ -98,7 +100,7 @@ export default function CommissionConfigPage() {
     void load()
   }, [ready, user, menus, load, router])
 
-  if (!ready) return <p className="p-qp-card text-sm text-zinc-500">Loading</p>
+  if (!ready) return <PageLoading />
   if (!user) return null
   if (!hasMenu(menus, 'COMMISSION', 'can_edit')) return <ForbiddenPage permission="COMMISSION.can_edit" />
 
@@ -172,9 +174,9 @@ export default function CommissionConfigPage() {
 
   return (
     <AppShell title="Commission configuration" role={user.role} menus={menus}>
-      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-qp-danger">{error}</p> : null}
       <section className="mb-qp-gap">
-        <h2 className="mb-1 text-xs font-semibold uppercase text-zinc-500">{merchantLabel({ plural: true })}</h2>
+        <h2 className="mb-1 text-xs font-semibold uppercase text-qp-subtle">{merchantLabel({ plural: true })}</h2>
         {merchants.length === 0 ? (
           <EmptyState message="No records match these filters" />
         ) : (
@@ -186,7 +188,7 @@ export default function CommissionConfigPage() {
         )}
       </section>
       <section>
-        <h2 className="mb-1 text-xs font-semibold uppercase text-zinc-500">{bankerLabel({ plural: true })}</h2>
+        <h2 className="mb-1 text-xs font-semibold uppercase text-qp-subtle">{bankerLabel({ plural: true })}</h2>
         {admins.length === 0 ? (
           <EmptyState message="No records match these filters" />
         ) : (
@@ -196,13 +198,13 @@ export default function CommissionConfigPage() {
               const payinInvalid = draft.PAYIN > merchantPayin && merchantPayin > 0
               const payoutInvalid = draft.PAYOUT > merchantPayout && merchantPayout > 0
               return (
-                <div key={admin.id} className="rounded border border-zinc-200 bg-white p-2">
+                <div key={admin.id} className="rounded border border-qp-border bg-qp-card p-2">
                   <p className="text-sm font-medium">Commission — {admin.display_name}</p>
                   <div className="mt-2 grid grid-cols-[8rem_1fr_1fr] items-end gap-2 text-xs">
                     <span />
                     <span className="font-medium">PAY-IN</span>
                     <span className="font-medium">PAY-OUT</span>
-                    <span className="text-zinc-500">{merchantLabel()} rate (reference)</span>
+                    <span className="text-qp-subtle">{merchantLabel()} rate (reference)</span>
                     <RateDisplay rateBp={merchantPayin} />
                     <RateDisplay rateBp={merchantPayout} />
                     <span>{bankerLabel()} rate</span>
@@ -225,11 +227,11 @@ export default function CommissionConfigPage() {
                     <RateDisplay rateBp={merchantPayout - draft.PAYOUT} />
                   </div>
                   {payinInvalid || payoutInvalid ? (
-                    <p className="mt-1 text-xs text-red-700">The {bankerLabel().toLowerCase()} rate exceeds the {merchantLabel().toLowerCase()} rate of the same kind</p>
+                    <p className="mt-1 text-xs text-qp-danger">The {bankerLabel().toLowerCase()} rate exceeds the {merchantLabel().toLowerCase()} rate of the same kind</p>
                   ) : null}
                   <button
                     type="button"
-                    className="mt-2 h-7 rounded bg-zinc-900 px-3 text-xs text-white disabled:bg-zinc-300"
+                    className={buttonClassName('primary', 'sm', 'mt-2')}
                     disabled={payinInvalid || payoutInvalid}
                     onClick={() => void handleSaveAdmin(admin.id)}
                   >
@@ -266,8 +268,8 @@ function BrokerAssign({
   onSave: () => void
 }) {
   return (
-    <div className="mt-3 border-t border-zinc-100 pt-2">
-      <p className="text-xs font-medium text-zinc-600">{agentLabel()} (from this {bankerLabel().toLowerCase()} rate)</p>
+    <div className="mt-3 border-t border-qp-border pt-2">
+      <p className="text-xs font-medium text-qp-ink-2">{agentLabel()} (from this {bankerLabel().toLowerCase()} rate)</p>
       <div className="mt-2 grid grid-cols-[8rem_1fr_1fr] items-end gap-2 text-xs">
         <FormField label={agentLabel()}>
           <Select
@@ -303,7 +305,7 @@ function BrokerAssign({
           </>
         ) : null}
       </div>
-      <button type="button" className="mt-2 h-7 rounded bg-zinc-900 px-3 text-xs text-white" onClick={onSave}>
+      <button type="button" className={buttonClassName('primary', 'sm', 'mt-2')} onClick={onSave}>
         Save {agentLabel()}
       </button>
     </div>
@@ -320,7 +322,7 @@ function MerchantRateRow({
   const [payin, setPayin] = useState(openBp(merchant.rates, 'PAYIN'))
   const [payout, setPayout] = useState(openBp(merchant.rates, 'PAYOUT'))
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded border border-zinc-200 bg-white p-2">
+    <div className="flex flex-wrap items-end gap-2 rounded border border-qp-border bg-qp-card p-2">
       <p className="w-40 text-sm font-medium">{merchant.legal_name}</p>
       <FormField label="PAY-IN">
         <RateInput id={`${merchant.id}-payin`} valueBp={payin} onChangeBp={setPayin} />
@@ -330,7 +332,7 @@ function MerchantRateRow({
       </FormField>
       <button
         type="button"
-        className="h-7 rounded bg-zinc-900 px-3 text-xs text-white"
+        className={buttonClassName('primary', 'sm')}
         onClick={() => {
           void onSave(merchant.id, 'PAYIN', payin)
           void onSave(merchant.id, 'PAYOUT', payout)

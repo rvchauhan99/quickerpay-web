@@ -5,7 +5,7 @@ import { parseAsBoolean, parseAsInteger, parseAsString, useQueryStates } from 'n
 import type { BankAccountListItem, LedgerAdjustment, LedgerStatement, UserListItem } from '@quickerpay/shared-types'
 import { LEDGER_DIRECTIONS, LEDGER_EVENT_TYPES } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DataTable, EmptyState, ExportButton, FilterBar, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormGrid } from '@/components/forms/FormGrid'
@@ -156,7 +156,7 @@ export default function LedgerPage() {
     void load()
   }, [ready, allowed, isWide, isMerchant, canPickMyAccount, user, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const title = isMerchant
@@ -383,7 +383,7 @@ export default function LedgerPage() {
               <div className="flex h-10 items-center px-1">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-zinc-300 text-teal-600 focus:ring-teal-600"
+                  className="h-4 w-4 rounded border-qp-border text-qp-primary focus:ring-[var(--qp-primary-ring)]"
                   checked={filters.show_deleted_unclaimed}
                   onChange={(event) => void setFilters({ show_deleted_unclaimed: event.target.checked, page: 1 })}
                   aria-label="Show deleted unclaimed"

@@ -111,7 +111,7 @@ export function PayoutBankersFormSection({
             </p>
             <ul
               className="max-h-48 space-y-1 overflow-y-auto rounded-lg border p-2"
-              style={{ borderColor: 'var(--qp-border)', backgroundColor: '#fff' }}
+              style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-card)' }}
             >
               {admins.length === 0 ? (
                 <li className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>

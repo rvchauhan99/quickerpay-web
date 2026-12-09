@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { PayinDetail, PayinProofView } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, ErrorAlert, OutlineButton } from '@/components/ui/PageHeader'
+import { PageHeader, ErrorAlert, OutlineButton, PageLoading } from '@/components/ui/PageHeader'
 import { StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { FormShell } from '@/components/forms/FormShell'
 import { FormSection } from '@/components/forms/FormSection'
@@ -69,7 +69,7 @@ export default function PayinDetailPage() {
     void loadProof()
   }, [row?.has_utr_proof, loadProof])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (

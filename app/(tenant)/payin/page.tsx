@@ -1,12 +1,13 @@
 'use client'
 
+import { buttonClassName } from '@/components/ui/Button'
 import { useCallback, useEffect, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { MerchantListItem, Pagination, PayinListItem, UpiAccountListItem, UserListItem } from '@quickerpay/shared-types'
 import { PAYIN_STATUSES } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Modal } from '@/components/ui/Modal'
 import { DataTable, EmptyState, ExportButton, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
@@ -194,7 +195,7 @@ export default function PayinPage() {
   const { isSuperAdmin, canFilterMerchants, admins, merchants: directoryMerchants } = useSuperAdminDirectory(accessToken, user?.role)
   const showBanker = canSeePayinBanker(user?.role)
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const createMerchants = merchants.length > 0 ? merchants : directoryMerchants.filter((row) => row.status === 'ACTIVE')
@@ -467,11 +468,11 @@ export default function PayinPage() {
         />
       ) : null}
       {pendingOnPage1 > 0 && filters.page > 1 ? (
-        <div className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="mb-2 rounded border border-[var(--qp-warning-border)] bg-qp-warning-bg px-3 py-2 text-sm text-qp-warning">
           {pendingOnPage1} new pay-in{pendingOnPage1 === 1 ? '' : 's'} on page 1.{' '}
           <button
             type="button"
-            className="underline"
+            className="font-semibold text-qp-primary underline-offset-2 hover:underline"
             onClick={() => void setFilters({ page: 1 })}
             aria-label="Go to page 1"
           >
@@ -798,8 +799,7 @@ export default function PayinPage() {
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                className="inline-flex h-9 items-center rounded-lg border px-4 text-sm"
-                style={{ borderColor: 'var(--qp-border)' }}
+                className={buttonClassName('secondary')}
                 onClick={() => {
                   setConfirm(null)
                   setAcceptChainTx('')
@@ -810,8 +810,7 @@ export default function PayinPage() {
               <button
                 type="button"
                 disabled={submitting === confirm.id}
-                className="inline-flex h-9 items-center rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-60"
-                style={{ backgroundColor: 'var(--qp-primary)' }}
+                className={buttonClassName('primary')}
                 onClick={() => void handleAction()}
               >
                 {submitting === confirm.id ? 'Accepting…' : 'Accept'}
@@ -838,7 +837,7 @@ export default function PayinPage() {
             <>
               <button
                 type="button"
-                className="h-8 rounded border border-zinc-300 px-3 text-xs"
+                className={buttonClassName('secondary', 'sm')}
                 onClick={() => { setAcceptInjection(null); setAcceptUpiId('') }}
               >
                 Cancel
@@ -846,7 +845,7 @@ export default function PayinPage() {
               <button
                 type="button"
                 disabled={submitting === acceptInjection.id}
-                className="h-8 rounded bg-zinc-900 px-3 text-xs text-white disabled:opacity-60"
+                className={buttonClassName('primary', 'sm')}
                 onClick={() => void handleInjectionAccept()}
               >
                 {submitting === acceptInjection.id ? 'Accepting…' : 'Accept'}
@@ -855,11 +854,11 @@ export default function PayinPage() {
           }
         >
           <div className="space-y-3">
-            <p className="text-sm text-zinc-600">
-              Ref <span className="font-medium text-zinc-900">{acceptInjection.reference}</span>
+            <p className="text-sm text-qp-ink-2">
+              Ref <span className="font-medium text-qp-ink">{acceptInjection.reference}</span>
               {acceptInjection.utr ? (
                 <>
-                  {' '}· UTR <span className="font-medium text-zinc-900">{acceptInjection.utr}</span>
+                  {' '}· UTR <span className="font-medium text-qp-ink">{acceptInjection.utr}</span>
                 </>
               ) : null}
               {' '}· <MoneyDisplay amountMinor={acceptInjection.amount_minor} />
@@ -882,7 +881,7 @@ export default function PayinPage() {
             <>
               <button
                 type="button"
-                className="h-8 rounded border border-zinc-300 px-3 text-xs"
+                className={buttonClassName('secondary', 'sm')}
                 onClick={() => { setSubmitUtrFor(null); setSubmitUtrValue('') }}
               >
                 Cancel
@@ -890,7 +889,7 @@ export default function PayinPage() {
               <button
                 type="button"
                 disabled={!/^\d{6,32}$/.test(submitUtrValue.trim()) || submitting === submitUtrFor.id}
-                className="h-8 rounded bg-zinc-900 px-3 text-xs text-white disabled:opacity-60"
+                className={buttonClassName('primary', 'sm')}
                 onClick={() => void handleSubmitUtr()}
               >
                 {submitting === submitUtrFor.id ? 'Submitting…' : 'Submit'}
@@ -899,8 +898,8 @@ export default function PayinPage() {
           }
         >
           <div className="space-y-3">
-            <p className="text-sm text-zinc-600">
-              Ref <span className="font-medium text-zinc-900">{submitUtrFor.reference}</span>
+            <p className="text-sm text-qp-ink-2">
+              Ref <span className="font-medium text-qp-ink">{submitUtrFor.reference}</span>
               {' '}· <MoneyDisplay amountMinor={submitUtrFor.amount_minor} />
             </p>
             <FormField label="UTR" required hint="6 to 32 digits from the payment receipt.">
@@ -917,11 +916,11 @@ export default function PayinPage() {
         </Modal>
       ) : null}
       {assignFor ? (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/30" role="dialog" aria-label="Assign UPI">
-          <div className="w-full max-w-sm rounded border border-zinc-200 bg-white p-3">
+        <div className="fixed inset-0 z-10 flex items-center justify-center bg-[var(--qp-overlay)]" role="dialog" aria-label="Assign UPI">
+          <div className="w-full max-w-sm rounded border border-qp-border bg-qp-card p-3">
             <label className="text-xs" htmlFor="assign-upi">
               UPI
-              <select id="assign-upi" className="mt-1 h-8 w-full rounded border border-zinc-300" value={assignUpi} onChange={(event) => handleUpiChange(event.target.value, 'assign')}>
+              <select id="assign-upi" className="mt-1 h-8 w-full rounded border border-qp-border" value={assignUpi} onChange={(event) => handleUpiChange(event.target.value, 'assign')}>
                 <option value="">Select</option>
                 {upis.filter((row) => row.status === 'ACTIVE').map((upi) => (
                   <option key={upi.id} value={upi.id}>{upi.upi_address}</option>
@@ -929,8 +928,8 @@ export default function PayinPage() {
               </select>
             </label>
             <div className="mt-3 flex justify-end gap-2">
-              <button type="button" className="h-7 rounded border border-zinc-300 px-2 text-xs" onClick={() => setAssignFor(null)}>Cancel</button>
-              <button type="button" disabled={submitting === assignFor} className="h-7 rounded bg-zinc-900 px-2 text-xs text-white disabled:opacity-60" onClick={() => void handleAssign()}>
+              <button type="button" className={buttonClassName('secondary', 'sm')} onClick={() => setAssignFor(null)}>Cancel</button>
+              <button type="button" disabled={submitting === assignFor} className={buttonClassName('primary', 'sm')} onClick={() => void handleAssign()}>
                 {submitting === assignFor ? 'Assigning…' : 'Assign'}
               </button>
             </div>

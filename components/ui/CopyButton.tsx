@@ -45,7 +45,7 @@ export function CopyButton({
       style={{
         borderColor: 'var(--qp-border)',
         color: copied ? 'var(--qp-primary)' : 'var(--qp-text-secondary)',
-        backgroundColor: '#fff',
+        backgroundColor: 'var(--qp-card)',
       }}
       aria-label={label}
     >

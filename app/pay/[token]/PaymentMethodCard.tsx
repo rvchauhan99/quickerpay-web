@@ -62,7 +62,7 @@ function UsdtIcon({ className = 'w-6 h-6' }: { className?: string }) {
 }
 
 /** Micro app logo / chip */
-function AppChip({ label, bg = 'bg-slate-100', text = 'text-slate-600' }: { label: string; bg?: string | undefined; text?: string | undefined }) {
+function AppChip({ label, bg = 'bg-qp-muted', text = 'text-qp-ink-2' }: { label: string; bg?: string | undefined; text?: string | undefined }) {
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-tight ${bg} ${text}`}>
       {label}
@@ -86,12 +86,12 @@ function getMethodMeta(method: PaymentMethod, rawLabel: string): MethodMeta {
         title: 'UPI',
         subtitle: 'Instant payment via any UPI app',
         badgeText: 'INSTANT',
-        badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+        badgeColor: 'bg-qp-success-bg text-qp-success border-[var(--qp-success-border)]',
         chips: [
-          { label: 'GPay', bg: 'bg-blue-50 text-blue-700' },
+          { label: 'GPay', bg: 'bg-qp-primary-light text-qp-primary' },
           { label: 'PhonePe', bg: 'bg-purple-50 text-purple-700' },
-          { label: 'Paytm', bg: 'bg-sky-50 text-sky-700' },
-          { label: 'BHIM', bg: 'bg-amber-50 text-amber-800' },
+          { label: 'Paytm', bg: 'bg-qp-info-bg text-qp-info' },
+          { label: 'BHIM', bg: 'bg-qp-warning-bg text-qp-warning' },
         ],
         renderIcon: () => <UpiIcon className="w-11 h-11 shrink-0 drop-shadow-sm" />,
       }
@@ -101,14 +101,14 @@ function getMethodMeta(method: PaymentMethod, rawLabel: string): MethodMeta {
         title: 'Direct Bank Transfer',
         subtitle: 'IMPS, NEFT & RTGS to merchant account',
         badgeText: 'ALL BANKS',
-        badgeColor: 'bg-blue-50 text-blue-700 border-blue-200/70',
+        badgeColor: 'bg-qp-primary-light text-qp-primary border-qp-border-dark',
         chips: [
-          { label: 'IMPS', bg: 'bg-slate-100 text-slate-700' },
-          { label: 'NEFT', bg: 'bg-slate-100 text-slate-700' },
-          { label: 'RTGS', bg: 'bg-slate-100 text-slate-700' },
+          { label: 'IMPS', bg: 'bg-qp-muted text-qp-ink-2' },
+          { label: 'NEFT', bg: 'bg-qp-muted text-qp-ink-2' },
+          { label: 'RTGS', bg: 'bg-qp-muted text-qp-ink-2' },
         ],
         renderIcon: () => (
-          <div className="w-11 h-11 rounded-[10px] bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <div className="w-11 h-11 rounded-[10px] bg-qp-primary flex items-center justify-center text-white shrink-0 shadow-sm">
             <Building2 className="w-6 h-6 stroke-[2.2]" />
           </div>
         ),
@@ -119,10 +119,10 @@ function getMethodMeta(method: PaymentMethod, rawLabel: string): MethodMeta {
         title: 'USDT (TRC20)',
         subtitle: 'Crypto deposit via TRON network',
         badgeText: 'TRC-20',
-        badgeColor: 'bg-teal-50 text-teal-700 border-teal-200/70',
+        badgeColor: 'bg-qp-info-bg text-qp-info border-[var(--qp-info-border)]',
         chips: [
-          { label: 'TRON (TRC20)', bg: 'bg-emerald-50 text-emerald-700' },
-          { label: 'USDT', bg: 'bg-teal-50 text-teal-700' },
+          { label: 'TRON (TRC20)', bg: 'bg-qp-success-bg text-qp-success' },
+          { label: 'USDT', bg: 'bg-qp-info-bg text-qp-info' },
         ],
         renderIcon: () => <UsdtIcon className="w-11 h-11 shrink-0 drop-shadow-sm" />,
       }
@@ -132,10 +132,10 @@ function getMethodMeta(method: PaymentMethod, rawLabel: string): MethodMeta {
         title: rawLabel || method,
         subtitle: 'Secure payment method',
         badgeText: 'SECURE',
-        badgeColor: 'bg-slate-50 text-slate-700 border-slate-200',
+        badgeColor: 'bg-qp-muted text-qp-ink-2 border-qp-border',
         chips: [],
         renderIcon: () => (
-          <div className="w-11 h-11 rounded-[10px] bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <div className="w-11 h-11 rounded-[10px] bg-qp-ink flex items-center justify-center text-white shrink-0 shadow-sm">
             <Building2 className="w-6 h-6" />
           </div>
         ),
@@ -160,13 +160,13 @@ export function PaymentMethodCard({
       className={`
         w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all duration-200
         flex items-center justify-between gap-3 group relative
-        bg-white hover:bg-slate-50/70
-        border-slate-200 hover:border-blue-500
+        bg-qp-card hover:bg-qp-muted
+        border-qp-border hover:border-qp-primary
         hover:shadow-md hover:shadow-blue-500/5
-        focus:outline-none focus:ring-2 focus:ring-blue-500/20
+        focus:outline-none focus:ring-2 focus:ring-[var(--qp-primary-ring)]
         active:scale-[0.99]
-        ${disabled && !isLoading ? 'opacity-50 cursor-not-allowed hover:border-slate-200 hover:bg-white hover:shadow-none' : ''}
-        ${isLoading ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/20 cursor-wait' : ''}
+        ${disabled && !isLoading ? 'opacity-50 cursor-not-allowed hover:border-qp-border-dark hover:bg-qp-card hover:shadow-none' : ''}
+        ${isLoading ? 'border-qp-primary ring-2 ring-[var(--qp-primary-ring)] bg-qp-primary-light cursor-wait' : ''}
       `}
     >
       {/* Left icon & content */}
@@ -175,7 +175,7 @@ export function PaymentMethodCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-slate-900 text-sm sm:text-base group-hover:text-blue-600 transition-colors">
+            <span className="font-semibold text-qp-ink text-sm sm:text-base group-hover:text-qp-primary transition-colors">
               {meta.title}
             </span>
             <span
@@ -185,7 +185,7 @@ export function PaymentMethodCard({
             </span>
           </div>
 
-          <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{meta.subtitle}</p>
+          <p className="text-xs text-qp-subtle mt-0.5 line-clamp-1">{meta.subtitle}</p>
 
           {/* Micro chips */}
           {meta.chips.length > 0 ? (
@@ -203,7 +203,7 @@ export function PaymentMethodCard({
         <div
           className={`
             w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200
-            ${isLoading ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-400 group-hover:bg-blue-600 group-hover:text-white'}
+            ${isLoading ? 'bg-qp-primary-light text-qp-primary' : 'bg-qp-muted text-qp-subtle group-hover:bg-qp-primary group-hover:text-white'}
           `}
         >
           {isLoading ? (

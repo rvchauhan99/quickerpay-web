@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { apiRequest, ApiClientError } from '@/lib/api'
-import { BrandLockup } from '@/components/brand/BrandLockup'
+import { AuthError, AuthShell, AuthSubmit } from '@/components/auth/AuthShell'
 import { FormField } from '@/components/forms/FormField'
 import { Input } from '@/components/forms/Input'
-import { FormShell } from '@/components/forms/FormShell'
+import { PasswordInput } from '@/components/forms/PasswordInput'
 
 export default function PlatformLoginPage() {
   const router = useRouter()
@@ -14,9 +14,11 @@ export default function PlatformLoginPage() {
   const [password, setPassword] = useState('')
   const [totp, setTotp] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async () => {
     setError(null)
+    setLoading(true)
     try {
       await apiRequest('/api/v1/platform/auth/login', {
         method: 'POST',
@@ -25,26 +27,59 @@ export default function PlatformLoginPage() {
       router.replace('/platform/tenants')
     } catch (caught) {
       setError(caught instanceof ApiClientError ? caught.message : 'Sign-in failed')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <main className="mx-auto mt-20 max-w-sm p-6">
-      <div className="mb-8">
-        <BrandLockup size="lg" tone="light" subtitle="Platform" />
-      </div>
-      <FormShell submitLabel="Sign in" onSubmit={() => void handleSubmit()}>
-        <FormField label="Email" required>
-          <Input value={email} onChange={(event) => setEmail(event.target.value)} />
+    <AuthShell title="Sign in" subtitle="Platform owner console." brandSubtitle="Platform">
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void handleSubmit()
+        }}
+      >
+        <FormField label="Email" htmlFor="platform-email">
+          <Input
+            id="platform-email"
+            autoComplete="username"
+            className="h-12"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={loading}
+            required
+          />
         </FormField>
-        <FormField label="Password" required>
-          <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <FormField label="Password" htmlFor="platform-password">
+          <PasswordInput
+            id="platform-password"
+            autoComplete="current-password"
+            placeholder="Enter password"
+            className="h-12"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={loading}
+            required
+          />
         </FormField>
-        <FormField label="TOTP" required>
-          <Input value={totp} onChange={(event) => setTotp(event.target.value)} />
+        <FormField label="Authenticator code" htmlFor="platform-totp">
+          <Input
+            id="platform-totp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="000000"
+            className="h-12 tracking-[0.3em]"
+            value={totp}
+            onChange={(event) => setTotp(event.target.value)}
+            disabled={loading}
+            required
+          />
         </FormField>
-        {error ? <p className="text-sm font-medium text-red-700">{error}</p> : null}
-      </FormShell>
-    </main>
+        <AuthError message={error} />
+        <AuthSubmit loading={loading}>{loading ? 'Signing in…' : 'Sign in'}</AuthSubmit>
+      </form>
+    </AuthShell>
   )
 }

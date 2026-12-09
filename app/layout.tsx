@@ -17,11 +17,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-IN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body
-        className="min-h-screen bg-qp-surface font-inter text-slate-900 antialiased"
+        className="min-h-screen bg-qp-surface font-sans text-qp-ink"
         suppressHydrationWarning
       >
         {children}

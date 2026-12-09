@@ -1,14 +1,20 @@
-import { brandName } from '@/lib/brand'
+import { brandName, isSafePay247Brand } from '@/lib/brand'
 import { BrandMark } from './BrandMark'
 
+/** Intrinsic sizes of the artwork in public/brand. */
+const WORDMARK = { w: 1600, h: 251 }
+const TAGLINE = { w: 1600, h: 57 }
+
 interface BrandLockupProps {
-  /** Compact for sidebar; larger for auth panels. */
+  /** sm: payer pages · md: sidebar / platform bar · lg: sign-in. */
   size?: 'sm' | 'md' | 'lg'
-  /** Dark panel (sidebar / auth left) uses white wordmark. */
+  /** `light` = ink artwork on a light surface (default). `dark` = white artwork. */
   tone?: 'dark' | 'light'
-  /** Optional subtitle under the product name. */
+  /** Show the FAST.SMART.SECURE line under the wordmark (large sizes only). */
+  tagline?: boolean
+  /** Optional context line under the name, e.g. "Platform". */
   subtitle?: string
-  /** Hide wordmark (icon only). */
+  /** Hide wordmark (mark only). */
   markOnly?: boolean
   className?: string
   /** Extra classes for the wordmark column (e.g. sidebar hover opacity). */
@@ -16,36 +22,58 @@ interface BrandLockupProps {
 }
 
 const SIZE_MAP = {
-  sm: { mark: 32, name: 'text-sm', subtitle: 'text-[10px]', gap: 'gap-2.5' },
-  md: { mark: 36, name: 'text-base', subtitle: 'text-[11px]', gap: 'gap-2.5' },
-  lg: { mark: 40, name: 'text-lg', subtitle: 'text-[11px]', gap: 'gap-3' },
+  sm: { mark: 24, word: 16, text: 'text-[17px]', subtitle: 'text-[10px]', gap: 'gap-2' },
+  md: { mark: 30, word: 20, text: 'text-[19px]', subtitle: 'text-[11px]', gap: 'gap-2.5' },
+  lg: { mark: 46, word: 31, text: 'text-2xl', subtitle: 'text-[11px]', gap: 'gap-3' },
 } as const
 
 export function BrandLockup({
-  size = 'sm',
-  tone = 'dark',
+  size = 'md',
+  tone = 'light',
+  tagline = false,
   subtitle,
   markOnly = false,
   className,
   copyClassName,
 }: BrandLockupProps) {
   const dims = SIZE_MAP[size]
-  const nameColor = tone === 'dark' ? '#ffffff' : 'var(--qp-text-primary)'
-  const subtitleColor = tone === 'dark' ? 'var(--qp-sidebar-muted)' : 'var(--qp-text-muted)'
+  const white = tone === 'dark'
+  const wordWidth = Math.round((dims.word * WORDMARK.w) / WORDMARK.h)
 
   return (
     <div className={`flex items-center ${dims.gap} ${className ?? ''}`}>
-      <BrandMark size={dims.mark} className="shrink-0" />
+      <BrandMark size={dims.mark} tone={white ? 'white' : 'ink'} className="shrink-0" />
       {markOnly ? null : (
         <div className={`flex min-w-0 flex-col whitespace-nowrap ${copyClassName ?? ''}`}>
-          <p className={`${dims.name} font-bold leading-none`} style={{ color: nameColor }}>
-            {brandName()}
-          </p>
-          {subtitle ? (
+          {isSafePay247Brand() ? (
+            <img
+              src="/brand/safepay247-wordmark.png"
+              alt={brandName()}
+              width={wordWidth}
+              height={dims.word}
+              draggable={false}
+              className={`select-none ${white ? 'brightness-0 invert' : ''}`}
+            />
+          ) : (
             <p
-              className={`mt-0.5 font-medium uppercase tracking-widest ${dims.subtitle}`}
-              style={{ color: subtitleColor }}
+              className={`${dims.text} font-extrabold leading-none tracking-[-0.03em]`}
+              style={{ color: white ? 'var(--qp-card)' : 'var(--qp-text-primary)' }}
             >
+              {brandName()}
+            </p>
+          )}
+          {tagline && isSafePay247Brand() ? (
+            <img
+              src="/brand/safepay247-tagline.png"
+              alt="Fast. Smart. Secure."
+              width={wordWidth}
+              height={Math.round((wordWidth * TAGLINE.h) / TAGLINE.w)}
+              draggable={false}
+              className={`mt-1.5 select-none ${white ? 'brightness-0 invert' : ''}`}
+            />
+          ) : null}
+          {subtitle ? (
+            <p className={`mt-1 font-medium uppercase tracking-widest text-qp-subtle ${dims.subtitle}`}>
               {subtitle}
             </p>
           ) : null}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { PayoutAttachmentView, PayoutListItem } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { DangerButton, ErrorAlert, OutlineButton, PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { DangerButton, ErrorAlert, OutlineButton, PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { FormShell } from '@/components/forms/FormShell'
@@ -87,7 +87,7 @@ export default function PayoutDetailPage() {
     }
   }
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const isPending = row?.status === 'INITIATE'

@@ -6,7 +6,7 @@ import type { MerchantListItem, Pagination, CriciBankListItem } from '@quickerpa
 import { Ban, CircleCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton } from '@/components/ui/PageHeader'
+import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { IconButton } from '@/components/ui/IconButton'
 import { Select } from '@/components/forms/Select'
@@ -143,7 +143,7 @@ export default function CriciBanksPage() {
     }
   }
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   return (
@@ -201,7 +201,7 @@ export default function CriciBanksPage() {
         </FormField>
       </FilterBar>
 
-      {error ? <p className="mb-3 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mb-3 text-xs text-qp-danger">{error}</p> : null}
 
       {loading ? (
         <TableSkeleton />

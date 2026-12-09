@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { PlatformShell } from '@/components/layout/PlatformShell'
 import { useCallback, useEffect, useState } from 'react'
 import type { TenantHealthRow } from '@quickerpay/shared-types'
 import { DataTable, EmptyState, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
@@ -60,13 +60,7 @@ export default function PlatformHealthPage() {
   }
 
   return (
-    <main className="p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <h1 className="text-sm font-semibold">Database health</h1>
-        <Link className="text-xs underline" href="/platform/tenants">
-          Tenants
-        </Link>
-      </div>
+    <PlatformShell title="Database health">
       {!token ? (
         <form
           className="mb-3 flex flex-wrap items-end gap-1.5"
@@ -81,7 +75,7 @@ export default function PlatformHealthPage() {
           <PrimaryButton type="submit">Sign in</PrimaryButton>
         </form>
       ) : null}
-      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-qp-danger">{error}</p> : null}
       {loading ? <TableSkeleton /> : null}
       {!loading && token ? (
         <DataTable
@@ -98,7 +92,7 @@ export default function PlatformHealthPage() {
           ]}
           empty={<EmptyState message="No tenant databases" />}
           rows={rows.map((row) => ({
-            _rowClass: row.mismatch || row.health_status === 'DOWN' || row.health_status === 'DEGRADED' ? 'bg-red-50' : '',
+            _rowClass: row.mismatch || row.health_status === 'DOWN' || row.health_status === 'DEGRADED' ? 'bg-qp-danger-bg' : '',
             tenant: row.slug,
             db_name: row.db_name,
             health_status: <StatusBadge status={row.health_status} />,
@@ -115,9 +109,9 @@ export default function PlatformHealthPage() {
           }))}
         />
       ) : null}
-      <p className="mt-2 text-[11px] text-zinc-500">
+      <p className="mt-2 text-[11px] text-qp-subtle">
         Run migration stays `pnpm migrate:tenants`. This screen does not POST migrate.
       </p>
-    </main>
+    </PlatformShell>
   )
 }

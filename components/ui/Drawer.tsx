@@ -42,25 +42,22 @@ export function Drawer({ isOpen, onClose, title, size = 'md', aside, children }:
       aria-modal="true"
     >
       <div
-        className={`fixed inset-0 bg-black/40 transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        style={{ backgroundColor: 'var(--qp-overlay)' }}
+        className={`fixed inset-0 transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100' : 'opacity-0'}`}
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={`relative flex h-full w-full flex-col bg-white shadow-xl transition-transform duration-300 ease-in-out ${sizeClasses[size]} ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`relative flex h-full w-full flex-col border-l border-qp-border bg-qp-card shadow-xl transition-transform duration-300 ease-in-out ${sizeClasses[size]} ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
         onTransitionEnd={handleAnimationEnd}
       >
-        <div
-          className="flex shrink-0 items-center justify-between border-b px-4 py-3"
-          style={{ borderColor: 'var(--qp-border)' }}
-        >
-          <h2 id="drawer-title" className="text-lg font-medium" style={{ color: 'var(--qp-text)' }}>
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--qp-row-border)] px-5 py-4">
+          <h2 id="drawer-title" className="text-base font-semibold text-qp-ink">
             {title}
           </h2>
           <button
             type="button"
-            className="rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--qp-primary)]"
-            style={{ color: 'var(--qp-text-muted)' }}
+            className="flex h-8 w-8 items-center justify-center rounded-qp text-qp-subtle transition-colors hover:bg-qp-muted hover:text-qp-ink focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]"
             onClick={onClose}
           >
             <span className="sr-only">Close panel</span>
@@ -69,16 +66,13 @@ export function Drawer({ isOpen, onClose, title, size = 'md', aside, children }:
         </div>
         {aside ? (
           <div className="flex min-h-0 flex-1">
-            <aside
-              className="w-40 shrink-0 overflow-y-auto border-r sm:w-44"
-              style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-surface-muted, #f9fafb)' }}
-            >
+            <aside className="w-40 shrink-0 overflow-y-auto border-r border-qp-border bg-[var(--qp-th-bg)] sm:w-48">
               {aside}
             </aside>
-            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">{children}</div>
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5">{children}</div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto p-4">{children}</div>
+          <div className="flex-1 overflow-y-auto p-5">{children}</div>
         )}
       </div>
     </div>

@@ -28,7 +28,7 @@ export function PasswordInput({
       <button
         type="button"
         disabled={disabled}
-        className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md transition-colors hover:bg-qp-muted disabled:cursor-not-allowed disabled:opacity-50"
         style={{ color: 'var(--qp-text-muted)' }}
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}

@@ -81,13 +81,13 @@ export function MenuAccessPicker(props: {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--qp-border)' }}>
-      <table className="min-w-full text-left text-xs" aria-label="Menu access">
+    <div className="overflow-x-auto rounded-[15px] border border-qp-border bg-qp-card">
+      <table className="qp-table" aria-label="Menu access">
         <thead>
-          <tr style={{ backgroundColor: '#f8fafc', color: 'var(--qp-text-muted)' }}>
-            <th className="px-3 py-2 font-semibold uppercase tracking-wider">Module</th>
+          <tr>
+            <th>Module</th>
             {MENU_ACTIONS.map((action) => (
-              <th key={action} className="px-2 py-2 font-semibold uppercase tracking-wider">
+              <th key={action} className="qp-cell-center">
                 {ACTION_LABEL[action]}
               </th>
             ))}
@@ -105,8 +105,8 @@ export function MenuAccessPicker(props: {
             })
             const held = byCode.get(code)
             return (
-              <tr key={code} style={{ borderTop: '1px solid var(--qp-border)' }}>
-                <td className="px-3 py-2 text-sm font-medium" style={{ color: 'var(--qp-text-primary)' }}>
+              <tr key={code}>
+                <td className="font-medium text-qp-ink">
                   {code.replaceAll('_', ' ')}
                 </td>
                 {MENU_ACTIONS.map((action) => {
@@ -116,11 +116,10 @@ export function MenuAccessPicker(props: {
                     ? undefined
                     : `Not available for this role or outside your (or the supervising ${bankerLabel()}) grants`
                   return (
-                    <td key={action} className="px-2 py-2">
+                    <td key={action} className="qp-cell-center">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border"
-                        style={{ borderColor: 'var(--qp-border)', accentColor: 'var(--qp-primary)' }}
+                        className="h-4 w-4 cursor-pointer rounded disabled:cursor-not-allowed disabled:opacity-40"
                         checked={checked}
                         disabled={!allowed}
                         {...(title ? { title } : {})}

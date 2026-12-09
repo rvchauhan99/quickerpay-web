@@ -6,10 +6,10 @@
      </FormField>
 ──────────────────────────────────────────────────────────────────────────── */
 const WIDTH_CLASS = {
-  xs: 'w-full sm:w-[110px]',
-  sm: 'w-full sm:w-[140px]',
-  md: 'w-full sm:w-[180px]',
-  lg: 'w-full sm:w-[240px]',
+  xs: 'w-full sm:w-[120px]',
+  sm: 'w-full sm:w-[150px]',
+  md: 'w-full sm:w-[190px]',
+  lg: 'w-full sm:w-[250px]',
 } as const
 
 export function FormField({
@@ -37,17 +37,16 @@ export function FormField({
     <div className={`flex min-w-0 flex-col gap-qp-label ${width ? WIDTH_CLASS[width] : ''}`}>
       <label
         htmlFor={htmlFor}
-        className={`${wrap ? 'whitespace-normal' : 'truncate'} text-qp-label font-medium leading-tight`}
-        style={{ color: 'var(--qp-text-secondary)' }}
+        className={`${wrap ? 'whitespace-normal' : 'truncate'} text-qp-label font-medium leading-tight text-qp-label-ink`}
       >
         {label}
-        {required ? <span className="ml-0.5" style={{ color: 'var(--qp-danger)' }}>*</span> : null}
+        {required ? <span className="ml-0.5 text-qp-danger">*</span> : null}
       </label>
       {children}
       {error ? (
-        <p className="text-[10.5px] font-medium leading-tight" style={{ color: 'var(--qp-danger)' }}>{error}</p>
+        <p className="text-xs font-medium leading-tight text-qp-danger">{error}</p>
       ) : hint ? (
-        <p className="text-[10.5px] leading-tight" style={{ color: 'var(--qp-text-muted)' }}>{hint}</p>
+        <p className="text-xs leading-tight text-qp-subtle">{hint}</p>
       ) : null}
     </div>
   )

@@ -14,6 +14,6 @@ FilterBar always has Apply, Clear, Reload, in that order. Reload is `router.refr
 
 Every screen has Loading, Empty, Error, Success and Forbidden. A missing empty state is a bug.
 
-Interim look: Tailwind `zinc` chrome only, no gradients, no new CSS files, no hex in a page. `docs/09_FRONTEND.md` section 5.
+Look: one fixed look from `--qp-*` tokens (`qp.*` Tailwind colours, `rounded-qp`, `h-qp-ctl`, …). No gradients, no new CSS files, no raw palette classes (`zinc-`, `slate-`, `blue-` …) and no hex in a page. `docs/09_FRONTEND.md` section 5.
 
 A screen is not done until `docs/03_MODULES_AND_SCREENS.md` section 6 is true.

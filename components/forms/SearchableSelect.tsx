@@ -123,10 +123,10 @@ export function SearchableSelect<T extends SearchableOption>({
           if (!open) setOpen(true)
         }}
         onKeyDown={onKeyDown}
-        className="h-qp-ctl w-full rounded-qp border px-qp-ctl-x text-qp-body transition-colors placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-70"
+        className="h-qp-ctl w-full rounded-qp border px-qp-ctl-x text-qp-body transition-colors placeholder:text-qp-subtle disabled:cursor-not-allowed disabled:opacity-70"
         style={{
           borderColor: 'var(--qp-border)',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--qp-card)',
           color: 'var(--qp-text-primary)',
           backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")`,
           backgroundRepeat: 'no-repeat',
@@ -142,7 +142,7 @@ export function SearchableSelect<T extends SearchableOption>({
           className="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-qp border py-1 text-qp-body"
           style={{
             borderColor: 'var(--qp-border)',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--qp-card)',
             boxShadow: 'var(--qp-shadow-sm)',
           }}
         >

@@ -11,6 +11,7 @@ import { apiRequest, ApiClientError } from '@/lib/api'
 import { formatDateTimeIst } from '@/lib/datetime'
 import { hasMenu, useSession } from '@/lib/session'
 import { useRouter } from 'next/navigation'
+import { PageLoading } from '@/components/ui/PageHeader'
 
 interface BotDeviceRow {
   id: string
@@ -60,12 +61,12 @@ export default function BotDevicesPage() {
     await load()
   }
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return <ForbiddenPage permission="SETTINGS.can_view" />
 
   return (
     <AppShell title="Ops bot devices" role={user.role} menus={menus}>
-      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-qp-danger">{error}</p> : null}
       {loading ? (
         <TableSkeleton />
       ) : (

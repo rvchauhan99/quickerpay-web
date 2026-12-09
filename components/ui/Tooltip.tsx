@@ -22,7 +22,7 @@ export function Tooltip({ content, children, position = 'top' }: TooltipProps) {
       {children}
       {isVisible && (
         <div
-          className={`absolute z-50 whitespace-nowrap rounded bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium text-white shadow-md animate-in fade-in zoom-in-95 duration-150
+          className={`absolute z-50 whitespace-nowrap rounded-md bg-[var(--qp-text-primary)] px-2 py-1 text-[11.5px] font-medium text-white shadow-md animate-in fade-in zoom-in-95 duration-150
             ${position === 'top' ? 'bottom-full mb-1.5' : ''}
             ${position === 'bottom' ? 'top-full mt-1.5' : ''}
             ${position === 'left' ? 'right-full mr-1.5' : ''}
@@ -31,7 +31,7 @@ export function Tooltip({ content, children, position = 'top' }: TooltipProps) {
         >
           {content}
           <div
-            className={`absolute h-1.5 w-1.5 rotate-45 bg-zinc-900
+            className={`absolute h-1.5 w-1.5 rotate-45 bg-[var(--qp-text-primary)]
               ${position === 'top' ? 'bottom-[-3px] left-1/2 -translate-x-1/2' : ''}
               ${position === 'bottom' ? 'top-[-3px] left-1/2 -translate-x-1/2' : ''}
               ${position === 'left' ? 'right-[-3px] top-1/2 -translate-y-1/2' : ''}

@@ -27,7 +27,7 @@ Do this workflow before writing UI. The stack is locked: `quickerpay-web` only, 
 ```text
 A second frontend app
 A column, filter, or widget 03 does not list
-A new CSS file, a gradient, or a hex colour in a page
+A new CSS file, a gradient, a raw palette class (`zinc-`, `slate-`, `blue-` …) or a hex colour in a page — use the `--qp-*` tokens (`docs/09_FRONTEND.md` §5)
 location.reload() for Reload
 Client-side filter or pagination of money rows
 A visible native <input type="file"> or browser “Choose file” chrome in a page/modal

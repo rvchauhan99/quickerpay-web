@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { parseAsBoolean, parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import type { CommissionEntry, CommissionSummary, Pagination } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, ExportButton, FilterBar, StatCard, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { Input } from '@/components/forms/Input'
 import { Select } from '@/components/forms/Select'
@@ -138,7 +138,7 @@ export default function CommissionPage() {
     void load()
   }, [ready, user, menus, load, router])
 
-  if (!ready) return <p className="p-qp-card text-sm text-zinc-500">Loading</p>
+  if (!ready) return <PageLoading />
   if (!user) return null
   if (!hasMenu(menus, 'COMMISSION')) return <ForbiddenPage permission="COMMISSION.can_view" />
 
@@ -223,7 +223,7 @@ export default function CommissionPage() {
           <div className="flex h-10 items-center px-1">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-zinc-300 text-teal-600 focus:ring-teal-600"
+              className="h-4 w-4 rounded border-qp-border text-qp-primary focus:ring-[var(--qp-primary-ring)]"
               checked={filters.show_deleted_unclaimed}
               onChange={(event) =>
                 void setFilters({ show_deleted_unclaimed: event.target.checked, page: 1 })
@@ -237,14 +237,14 @@ export default function CommissionPage() {
         <ErrorAlert message={error} />
       </div>
       {loading ? <TableSkeleton /> : null}
-      <div className="mb-3 overflow-x-auto rounded border border-zinc-200 bg-white">
-        <table className="min-w-full text-xs">
-          <thead className="bg-zinc-50 text-zinc-600">
+      <div className="mb-qp-gap overflow-x-auto rounded-[15px] border border-qp-border bg-qp-card">
+        <table className="qp-table">
+          <thead>
             <tr>
-              <th className="px-2 py-1 text-left font-medium" />
-              <th className="px-2 py-1 text-right font-medium">PAY-IN</th>
-              <th className="px-2 py-1 text-right font-medium">PAY-OUT</th>
-              <th className="px-2 py-1 text-right font-medium">TOTAL</th>
+              <th />
+              <th className="qp-cell-right">PAY-IN</th>
+              <th className="qp-cell-right">PAY-OUT</th>
+              <th className="qp-cell-right">TOTAL</th>
             </tr>
           </thead>
           <tbody>
@@ -355,15 +355,15 @@ function SummaryRow({
   c: number
 }) {
   return (
-    <tr className="border-t border-zinc-100">
-      <td className="px-2 py-1">{label}</td>
-      <td className="px-2 py-1 text-right">
+    <tr>
+      <td className="font-medium text-qp-ink">{label}</td>
+      <td className="qp-cell-right qp-tabular">
         <MoneyDisplay amountMinor={a} />
       </td>
-      <td className="px-2 py-1 text-right">
+      <td className="qp-cell-right qp-tabular">
         <MoneyDisplay amountMinor={b} />
       </td>
-      <td className="px-2 py-1 text-right">
+      <td className="qp-cell-right qp-tabular">
         <MoneyDisplay amountMinor={c} />
       </td>
     </tr>

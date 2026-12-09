@@ -13,7 +13,7 @@ import type {
   UserListItem,
 } from '@quickerpay/shared-types'
 import { AppShell } from '@/components/layout/AppShell'
-import { ErrorAlert } from '@/components/ui/PageHeader'
+import { ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { DataTable, EmptyState, FilterBar, StatCard, type StatTone } from '@/components/ui/FilterBar'
 import { BarChart, type BarDatum, type BarSeries } from '@/components/charts/BarChart'
 import { ChartCard, ChartLegend, SegmentedToggle } from '@/components/charts/ChartCard'
@@ -106,14 +106,14 @@ const METRIC_OPTIONS: ReadonlyArray<{ id: Metric; label: string }> = [
 ]
 
 const FLOW_SERIES: ReadonlyArray<BarSeries> = [
-  { key: 'payin', label: 'Pay-in', color: 'var(--qp-primary)' },
-  { key: 'payout', label: 'Pay-out', color: 'var(--qp-warning)' },
+  { key: 'payin', label: 'Pay-in', color: 'var(--qp-accent)' },
+  { key: 'payout', label: 'Pay-out', color: 'var(--qp-tone-amber-icon)' },
 ]
 
 function DashboardSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--qp-text-muted)' }}>
+      <h2 className="text-xs font-bold uppercase tracking-[0.04em] text-qp-subtle">
         {title}
       </h2>
       {children}
@@ -253,7 +253,7 @@ export default function DashboardPage() {
     [data.banker_wise, canView, range],
   )
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const isAdmin = user.role === 'BANKER' || user.role === 'OPERATOR'
@@ -400,7 +400,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <AppShell title={isAdmin ? 'Payment Gateway Overview' : ''} role={user.role} menus={menus}>
+    <AppShell title={isAdmin ? 'Payment Gateway Overview' : 'Dashboard'} role={user.role} menus={menus}>
       <FilterBar
         onApply={() => void load()}
         onClear={() =>
@@ -503,7 +503,7 @@ export default function DashboardPage() {
       <div className="space-y-5" aria-busy={loading}>
         <DashboardSection title={isOperator ? 'Queue' : 'Volume'}>
         {isOperator ? (
-          <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-3 xl:grid-cols-5">
             <StatCard label="Assigned queue" tone={attention(data.assigned_queue_depth)} href={payinHref('status=IN_PROCESS')}>{data.assigned_queue_depth}</StatCard>
             <StatCard label="Processed today" tone={data.processed_today > 0 ? 'success' : 'neutral'} href={payinHref(`status=COMPLETED&${range}`)}>{data.processed_today}</StatCard>
             <StatCard label="Pending UTRs" tone={attention(data.pending_utrs)} href={canView('UTR') ? '/utr?status=PENDING' : undefined}>{data.pending_utrs}</StatCard>
@@ -521,7 +521,7 @@ export default function DashboardPage() {
           </div>
         ) : isAdmin ? (
           <div className="space-y-qp-gap">
-            <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-qp-gap xl:grid-cols-4">
               <StatCard label="Total Pay-in" tone="success" hint={`${data.payin.count} txns`} href={payinHref(`status=COMPLETED&${range}`)}>
                 <MoneyDisplay amountMinor={data.payin.amount_minor} />
               </StatCard>
@@ -542,7 +542,7 @@ export default function DashboardPage() {
                 </StatCard>
               ) : null}
             </div>
-            <div className="grid grid-cols-2 gap-qp-gap sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-3 xl:grid-cols-5">
               <StatCard label="Commission PAYIN" tone="success" href={canView('COMMISSION') ? `/commission?${range}` : undefined}>
                 <MoneyDisplay amountMinor={data.commission_by_kind.find((row) => row.rate_kind === 'PAYIN')?.banker_commission_minor} />
               </StatCard>
@@ -553,13 +553,13 @@ export default function DashboardPage() {
               <StatCard label="Pending UTRs" tone={attention(data.pending_utrs)} href={canView('UTR') ? '/utr?status=PENDING' : undefined}>{data.pending_utrs}</StatCard>
               <StatCard label="Unclaimed UTRs" tone={attention(data.unclaimed_utrs)} href={canView('UTR') ? '/utr?status=UNCLAIMED' : undefined}>
                 <MoneyDisplay amountMinor={data.unclaimed_amount_minor} />
-                <p className="text-[10px] text-zinc-500">{data.unclaimed_utrs} entries</p>
+                <p className="text-[10px] text-qp-subtle">{data.unclaimed_utrs} entries</p>
               </StatCard>
               <StatCard label="Failed" tone={problem(data.failed_transactions)} href={failedHref}>{data.failed_transactions}</StatCard>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-qp-gap md:grid-cols-3 xl:grid-cols-5">
             <StatCard label="PAY-IN" tone="success" hint={`${data.payin.count} txns`} href={payinHref(`status=COMPLETED&${range}`)}>
               <MoneyDisplay amountMinor={data.payin.amount_minor} />
             </StatCard>

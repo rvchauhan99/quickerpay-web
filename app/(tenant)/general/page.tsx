@@ -14,7 +14,7 @@ import type {
 } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageHeader, PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PageHeader, OutlineButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { ExportButton, TableSkeleton, StatCard } from '@/components/ui/FilterBar'
 import { apiRequest, ApiClientError } from '@/lib/api'
 import { formatDateTimeIst } from '@/lib/datetime'
@@ -119,7 +119,7 @@ export default function GeneralPage() {
     if (ready && allowed) void load()
   }, [ready, allowed, load])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
 
   const canExport = hasMenu(menus, 'GENERAL', 'can_export')
@@ -140,7 +140,7 @@ export default function GeneralPage() {
         }
         action={
           <div className="flex items-center gap-2">
-            <PrimaryButton onClick={() => void load()}>Reload</PrimaryButton>
+            <OutlineButton onClick={() => void load()}>Reload</OutlineButton>
             <ExportButton
               disabled={!position || loading}
               canExport={canExport}
@@ -221,19 +221,19 @@ function PositionColumn({
 }) {
   const headerClass =
     tone === 'credit'
-      ? 'bg-[var(--qp-success)] text-white'
-      : 'bg-[var(--qp-danger)] text-white'
+      ? 'bg-qp-success-bg text-qp-success'
+      : 'bg-qp-danger-bg text-qp-danger'
   const empty =
     side.sections.length === 0 && side.synthetics.length === 0
 
   return (
-    <section className="overflow-hidden rounded-qp-card border border-[var(--qp-border)] bg-[var(--qp-card)] shadow-[var(--qp-shadow-sm)]">
-      <header className={`px-qp-card py-2 text-[12px] font-semibold tracking-wide ${headerClass}`}>
+    <section className="overflow-hidden rounded-[15px] border border-qp-border bg-qp-card">
+      <header className={`border-b border-[var(--qp-row-border)] px-4 py-3.5 text-[15px] font-semibold ${headerClass}`}>
         {title}
       </header>
       <div className="overflow-x-auto">
-        <table className="qp-table qp-table--bordered min-w-full text-left text-qp-body">
-          <thead className="border-b border-[var(--qp-border)] bg-[var(--qp-surface)] text-qp-th uppercase tracking-wide text-[var(--qp-text-secondary)]">
+        <table className="qp-table qp-table--bordered min-w-full">
+          <thead>
             <tr>
               <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Name</th>
               <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Code</th>

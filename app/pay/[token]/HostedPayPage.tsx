@@ -150,9 +150,9 @@ function SubmitSuccess({
         />
       </svg>
       <div className={animate ? 'pay-success-copy flex flex-col items-center gap-3' : 'flex flex-col items-center gap-3'}>
-        <p className="text-lg font-bold text-slate-900">Payment submitted successfully</p>
+        <p className="text-lg font-bold text-qp-ink">Payment submitted successfully</p>
         {secondsLeft !== null ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-qp-subtle">
             Redirecting in <span className="tabular-nums font-semibold">{secondsLeft}</span> seconds
           </p>
         ) : null}
@@ -200,7 +200,7 @@ function OptionalProofAttach({
         type="button"
         onClick={onExpand}
         disabled={disabled}
-        className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-medium text-qp-subtle hover:text-qp-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden />
         Attach screenshot (optional)
@@ -484,7 +484,7 @@ export function HostedPayPage({ token }: { token: string }) {
   ) : ocrResultHint ? (
     <p
       className={`-mt-1 text-[11px] font-medium ${
-        ocrStatus === 'miss' ? 'text-amber-700' : 'text-emerald-700'
+        ocrStatus === 'miss' ? 'text-qp-warning' : 'text-qp-success'
       }`}
       aria-live="polite"
     >
@@ -493,31 +493,31 @@ export function HostedPayPage({ token }: { token: string }) {
   ) : null
 
   return (
-    <main className="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-6 py-2 sm:py-6 bg-slate-100/70 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px]">
-      <div className="w-full max-w-[460px] rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden transition-all">
+    <main className="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-6 py-2 sm:py-6 bg-qp-muted bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px]">
+      <div className="w-full max-w-[460px] rounded-2xl sm:rounded-3xl border border-qp-border bg-qp-card shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden transition-all">
         {/* Top Header Bar */}
-        <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-qp-border flex items-center justify-between bg-qp-card">
           <BrandLockup size="sm" tone="light" subtitle={SUBTITLE[method]} />
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold tracking-tight shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-qp-success-bg text-qp-success border border-[var(--qp-success-border)] text-[11px] font-semibold tracking-tight shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-qp-success shrink-0" />
             <span>100% Secure</span>
           </div>
         </div>
 
         {state === 'loading' ? (
           <div className="py-16 text-center">
-            <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-blue-600 border-r-transparent align-[-0.125em]" />
-            <p className="mt-3 text-sm text-slate-500 font-medium">Loading checkout details…</p>
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-qp-primary border-r-transparent align-[-0.125em]" />
+            <p className="mt-3 text-sm text-qp-subtle font-medium">Loading checkout details…</p>
           </div>
         ) : null}
 
         {state === 'missing' ? (
           <div className="p-8 text-center">
-            <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+            <div className="w-12 h-12 rounded-full bg-qp-muted text-qp-subtle mx-auto flex items-center justify-center mb-3">
               <Lock className="w-6 h-6" />
             </div>
-            <p className="text-base font-bold text-slate-900">Payment link not found</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="text-base font-bold text-qp-ink">Payment link not found</p>
+            <p className="mt-1 text-sm text-qp-subtle">
               Check the link or restart checkout from the merchant.
             </p>
           </div>
@@ -535,15 +535,15 @@ export function HostedPayPage({ token }: { token: string }) {
         {state === 'ready' && view ? (
           <>
             {/* Amount Banner */}
-            <div className="bg-slate-50/70 px-4 sm:px-6 py-3 border-b border-slate-100 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="bg-qp-muted px-4 sm:px-6 py-3 border-b border-qp-border text-center">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-qp-subtle">
                 Amount to Pay
               </p>
-              <p className="mt-0.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              <p className="mt-0.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-qp-ink">
                 <MoneyDisplay amountMinor={view.amount_minor} />
               </p>
               <div className="mt-1.5 flex items-center justify-center gap-2">
-                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 shadow-2xs">
+                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-qp-card border border-qp-border text-qp-ink-2 shadow-2xs">
                   {view.transaction_number}
                 </span>
                 <CopyButton value={view.transaction_number} label="Copy TXN ID" />
@@ -554,11 +554,11 @@ export function HostedPayPage({ token }: { token: string }) {
                   <div
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
                       isUrgent
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200 animate-pulse'
-                        : 'bg-white text-slate-600 border border-slate-200/80 shadow-2xs'
+                        ? 'bg-qp-warning-bg text-qp-warning border border-[var(--qp-warning-border)] animate-pulse'
+                        : 'bg-qp-card text-qp-ink-2 border border-qp-border shadow-2xs'
                     }`}
                   >
-                    <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-amber-600' : 'text-slate-500'}`} />
+                    <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-qp-warning' : 'text-qp-subtle'}`} />
                     <span>
                       Pay within <span className="tabular-nums font-bold">{remaining}</span>
                     </span>
@@ -599,16 +599,16 @@ export function HostedPayPage({ token }: { token: string }) {
                   {awaitingMethod ? (
                     autoSelectingUpi || loadingMethod === 'UPI' ? (
                       <div className="py-10 text-center">
-                        <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-blue-600 border-r-transparent align-[-0.125em]" />
-                        <p className="mt-3 text-sm text-slate-500 font-medium">Preparing UPI payment…</p>
+                        <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-qp-primary border-r-transparent align-[-0.125em]" />
+                        <p className="mt-3 text-sm text-qp-subtle font-medium">Preparing UPI payment…</p>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-3">
                         <div className="text-left">
-                          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                          <h2 className="text-sm sm:text-base font-bold text-qp-ink">
                             Select Payment Option
                           </h2>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs text-qp-subtle mt-0.5">
                             Choose your preferred payment mode to complete checkout
                           </p>
                         </div>
@@ -632,9 +632,9 @@ export function HostedPayPage({ token }: { token: string }) {
                           </div>
                         )}
 
-                        <div className="mt-1 pt-2.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-center">
-                          <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <p className="text-[11px] text-slate-400 font-medium">
+                        <div className="mt-1 pt-2.5 border-t border-qp-border flex items-center justify-center gap-1.5 text-center">
+                          <Lock className="w-3.5 h-3.5 text-qp-subtle shrink-0" />
+                          <p className="text-[11px] text-qp-subtle font-medium">
                             256-Bit SSL Encrypted • Instant Verification
                           </p>
                         </div>
@@ -645,12 +645,12 @@ export function HostedPayPage({ token }: { token: string }) {
                   {/* Stage 2: UPI Payment */}
                   {!awaitingMethod && method === 'UPI' ? (
                     <div className="flex flex-col items-center gap-2">
-                      <div className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center gap-2">
-                        <div className="bg-white p-1.5 rounded-lg border border-slate-200 shadow-xs">
+                      <div className="w-full bg-qp-muted border border-qp-border rounded-xl p-2.5 flex flex-col items-center gap-2">
+                        <div className="bg-qp-card p-1.5 rounded-lg border border-qp-border shadow-xs">
                           <QrImage qr={qr} alt={`UPI QR for ${view.upi ?? ''}`} />
                         </div>
-                        <div className="flex max-w-full items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-slate-200">
-                          <span className="truncate text-xs sm:text-sm font-semibold text-slate-800">
+                        <div className="flex max-w-full items-center gap-2 px-2.5 py-1 rounded-lg bg-qp-card border border-qp-border">
+                          <span className="truncate text-xs sm:text-sm font-semibold text-qp-ink">
                             {view.upi}
                           </span>
                           <CopyButton value={view.upi} label="Copy UPI ID" />
@@ -660,7 +660,7 @@ export function HostedPayPage({ token }: { token: string }) {
                             type="button"
                             disabled={submitting || changingQr || Boolean(loadingMethod)}
                             onClick={() => void changeQr()}
-                            className="mt-0.5 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 shadow-2xs transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="mt-0.5 flex w-full items-center justify-center gap-2 rounded-xl border border-qp-border-dark bg-qp-primary-light px-3 py-2 text-sm font-semibold text-qp-primary shadow-2xs transition-colors hover:bg-qp-primary-light disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <RefreshCw className={`h-4 w-4 shrink-0 ${changingQr ? 'animate-spin' : ''}`} aria-hidden />
                             {changingQr
@@ -675,7 +675,7 @@ export function HostedPayPage({ token }: { token: string }) {
                       {upiIntent ? (
                         <a
                           href={upiIntent}
-                          className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all sm:hidden"
+                          className="w-full py-2.5 px-4 rounded-xl bg-qp-primary hover:bg-qp-primary-dark active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all sm:hidden"
                         >
                           <Smartphone className="w-4 h-4" />
                           <span>Open in UPI App</span>
@@ -687,10 +687,10 @@ export function HostedPayPage({ token }: { token: string }) {
                   {/* Stage 2: Manual Bank Transfer */}
                   {!awaitingMethod && method === 'MANUAL_BANK' ? (
                     <div>
-                      <p className="mb-1.5 text-xs text-slate-500 font-medium">
+                      <p className="mb-1.5 text-xs text-qp-subtle font-medium">
                         Transfer the exact amount via IMPS, NEFT or RTGS:
                       </p>
-                      <div className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 divide-y divide-slate-200/80">
+                      <div className="rounded-xl border border-qp-border bg-qp-muted px-3 divide-y divide-qp-border">
                         <DetailRow label="Account holder" value={instructions.account_holder_name} copyLabel="Copy account holder" />
                         <DetailRow label="Account number" value={instructions.account_number} copyLabel="Copy account number" />
                         <DetailRow label="IFSC Code" value={instructions.ifsc} copyLabel="Copy IFSC" />
@@ -702,14 +702,14 @@ export function HostedPayPage({ token }: { token: string }) {
                   {/* Stage 2: USDT TRC20 */}
                   {!awaitingMethod && method === 'USDT_TRC20' ? (
                     <div className="flex flex-col items-center gap-2">
-                      <div className="bg-white p-1.5 rounded-lg border border-slate-200 shadow-xs">
+                      <div className="bg-qp-card p-1.5 rounded-lg border border-qp-border shadow-xs">
                         <QrImage qr={qr} alt="USDT TRC20 deposit address QR" />
                       </div>
-                      <div className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 divide-y divide-slate-200/80">
+                      <div className="w-full rounded-xl border border-qp-border bg-qp-muted px-3 divide-y divide-qp-border">
                         <DetailRow label="USDT address (TRC20)" value={instructions.address} copyLabel="Copy USDT address" />
                         <DetailRow label="Deposit reference" value={instructions.deposit_ref} copyLabel="Copy deposit reference" />
                       </div>
-                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center">
+                      <p className="text-xs text-qp-warning bg-qp-warning-bg border border-[var(--qp-warning-border)] rounded-lg px-2.5 py-1.5 text-center">
                         Send USDT on TRON (TRC20) only. Other networks cannot be recovered.
                       </p>
                     </div>
@@ -797,8 +797,8 @@ export function HostedPayPage({ token }: { token: string }) {
                   ) : null}
 
                   {canSwitchMethod ? (
-                    <div className="mt-1 border-t border-slate-100 pt-2.5">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="mt-1 border-t border-qp-border pt-2.5">
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-qp-subtle">
                         Change payment method
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -808,7 +808,7 @@ export function HostedPayPage({ token }: { token: string }) {
                             type="button"
                             disabled={submitting || Boolean(loadingMethod)}
                             onClick={() => void selectMethod(item.payment_method)}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-lg border border-qp-border bg-qp-card px-2.5 py-1.5 text-xs font-semibold text-qp-ink-2 shadow-2xs transition-colors hover:border-qp-border-dark hover:bg-qp-muted disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {loadingMethod === item.payment_method ? 'Switching…' : item.label}
                           </button>

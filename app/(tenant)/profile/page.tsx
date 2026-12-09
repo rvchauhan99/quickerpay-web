@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AppShell } from '@/components/layout/AppShell'
-import { PrimaryButton, ErrorAlert } from '@/components/ui/PageHeader'
+import { PrimaryButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
 import { FormShell } from '@/components/forms/FormShell'
 import { FormSection } from '@/components/forms/FormSection'
 import { FormGrid } from '@/components/forms/FormGrid'
@@ -50,7 +50,7 @@ export default function ProfilePage() {
       .catch(() => setTelegramLinked(false))
   }, [accessToken, canLinkTelegram, mustChangePassword])
 
-  if (!ready || !user) return <p className="p-3 text-xs text-zinc-500">Loading</p>
+  if (!ready || !user) return <PageLoading />
 
   const handleSubmit = async () => {
     if (!accessToken || changingPassword) return
@@ -228,7 +228,7 @@ export default function ProfilePage() {
                   ) : (
                     <div className="mt-qp-gap border rounded p-qp-card bg-[var(--qp-bg-card)]">
                       <p className="mb-2 text-sm font-medium">1. Scan this code</p>
-                      <img src={qr} alt="2FA QR Code" className="mb-2 h-32 w-32 border border-zinc-200" />
+                      <img src={qr} alt="2FA QR Code" className="mb-2 h-32 w-32 border border-qp-border" />
                       <p className="mb-qp-gap text-xs font-mono text-[var(--qp-text-muted)] select-all">{secret}</p>
                       
                       <p className="mb-2 text-sm font-medium">2. Enter verification code</p>
