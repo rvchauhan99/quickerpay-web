@@ -1,3 +1,5 @@
+import markPng from '@/public/brand/safepay247-mark.png'
+
 /** Intrinsic size of public/brand/safepay247-mark.png. */
 const MARK_W = 771
 const MARK_H = 510
@@ -14,7 +16,7 @@ interface BrandMarkProps {
 export function BrandMark({ size = 32, className, tone = 'ink' }: BrandMarkProps) {
   return (
     <img
-      src="/brand/safepay247-mark.png"
+      src={markPng.src}
       alt=""
       aria-hidden="true"
       width={Math.round((size * MARK_W) / MARK_H)}

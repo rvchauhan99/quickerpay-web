@@ -1,4 +1,6 @@
 import { brandName, isSafePay247Brand } from '@/lib/brand'
+import taglinePng from '@/public/brand/safepay247-tagline.png'
+import wordmarkPng from '@/public/brand/safepay247-wordmark.png'
 import { BrandMark } from './BrandMark'
 
 /** Intrinsic sizes of the artwork in public/brand. */
@@ -47,7 +49,7 @@ export function BrandLockup({
         <div className={`flex min-w-0 flex-col whitespace-nowrap ${copyClassName ?? ''}`}>
           {isSafePay247Brand() ? (
             <img
-              src="/brand/safepay247-wordmark.png"
+              src={wordmarkPng.src}
               alt={brandName()}
               width={wordWidth}
               height={dims.word}
@@ -64,7 +66,7 @@ export function BrandLockup({
           )}
           {tagline && isSafePay247Brand() ? (
             <img
-              src="/brand/safepay247-tagline.png"
+              src={taglinePng.src}
               alt="Fast. Smart. Secure."
               width={wordWidth}
               height={Math.round((wordWidth * TAGLINE.h) / TAGLINE.w)}
