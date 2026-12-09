@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { PANEL_BANK_CONSOLE_ENABLED, type CriciConnectionAlertItem, type MenuCode, type MenuGrant, type UserRole } from '@quickerpay/shared-types'
 import { BrandLockup } from '@/components/brand/BrandLockup'
 import { HeaderToggles } from './HeaderToggles'
@@ -11,7 +11,8 @@ import { roleLabel } from '@/lib/labels'
 import { isLabConsole } from '@/lib/lab'
 import { hasMenu, useSession } from '@/lib/session'
 import { formatNavBadgeCount, useNavQueueCounts } from '@/lib/useNavQueueCounts'
-import { FlaskConical, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
+import { PageBackContext } from '@/lib/pageBack'
+import { ArrowLeft, FlaskConical, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
 
 const SIDEBAR_COLLAPSED_KEY = 'qp.ui.sidebarCollapsed'
 
@@ -334,6 +335,11 @@ export function AppShell({
   const searchParams = useSearchParams()
   const search = searchParams?.toString() ?? ''
   const router = useRouter()
+  /* Screens with their own Back (FilterBar, PageHeader link) register here; the top bar
+     shows its fallback arrow only when none did. Dashboard is the landing screen. */
+  const [pageBackCount, setPageBackCount] = useState(0)
+  const registerPageBack = useCallback((delta: 1 | -1) => setPageBackCount((count) => count + delta), [])
+  const showHeaderBack = pageBackCount === 0 && pathname !== '/dashboard'
   
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -560,7 +566,7 @@ export function AppShell({
               setBankerExpanded((prev) => !prev)
             }}
             data-active={bankerActive ? 'true' : 'false'}
-            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
             style={navItemStyle(bankerActive, 'rail')}
             aria-label={bankerExpanded ? 'Close Banker modules' : 'Open Banker modules'}
             aria-expanded={bankerExpanded}
@@ -626,7 +632,7 @@ export function AppShell({
               setMoreExpanded((prev) => !prev)
             }}
             data-active={moreActive ? 'true' : 'false'}
-            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+            className="qp-nav-item flex h-[var(--qp-nav-h)] w-full items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
             style={navItemStyle(moreActive, 'rail')}
             aria-label={moreExpanded ? 'Close More modules' : 'Open More modules'}
             aria-expanded={moreExpanded}
@@ -739,6 +745,20 @@ export function AppShell({
                 <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
               </svg>
             </button>
+            {showHeaderBack ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.history.length > 1) router.back()
+                  else router.push('/dashboard')
+                }}
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border border-qp-border bg-qp-card px-2.5 text-[13px] font-semibold text-qp-ink-2 transition-colors hover:bg-qp-muted"
+                aria-label="Back"
+              >
+                <ArrowLeft size={15} strokeWidth={2.25} aria-hidden="true" />
+                <span className="hidden sm:inline">Back</span>
+              </button>
+            ) : null}
             {title ? (
               <h1 className="truncate text-[length:var(--qp-title-size)] font-bold tracking-[-0.02em] text-qp-ink">{title}</h1>
             ) : null}
@@ -809,7 +829,9 @@ export function AppShell({
         ) : null}
 
         {/* Page content */}
-        <main className="mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-qp-page-x py-qp-page">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-qp-page-x py-qp-page">
+          <PageBackContext.Provider value={registerPageBack}>{children}</PageBackContext.Provider>
+        </main>
       </div>
     </div>
   )
@@ -860,7 +882,7 @@ function NavItem({
       href={href}
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
     >
       <span className="shrink-0 text-[var(--qp-sidebar-icon)] [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
@@ -887,7 +909,7 @@ function AgentsMasterNavItem({ onNavigate, tone = 'sheet' }: { onNavigate?: () =
       href="/agents"
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label="Agents Master"
     >
@@ -907,7 +929,7 @@ function BankerMasterNavItem({ onNavigate, tone = 'sheet' }: { onNavigate?: () =
       href="/bankers"
       data-active={active ? 'true' : 'false'}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label="Banker Master"
     >
@@ -936,7 +958,7 @@ function LabNavItem({
     <Link
       href={href}
       onClick={() => onNavigate?.()}
-      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-sm font-medium transition-colors duration-150"
+      className="qp-nav-item flex h-[var(--qp-nav-h)] items-center gap-3 rounded-[11px] px-3 text-[13px] font-medium transition-colors duration-150"
       style={navItemStyle(active, tone)}
       aria-label={label}
     >

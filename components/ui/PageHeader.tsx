@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRegisterPageBack } from '@/lib/pageBack'
 import { Button } from './Button'
 
 /* ─── PageHeader ──────────────────────────────────────────────────────────────
@@ -27,6 +28,7 @@ export function PageHeader({
   /** Inline secondary info (counts, live indicators, as-of time). */
   meta?: React.ReactNode
 }) {
+  useRegisterPageBack(Boolean(backHref))
   if (!backHref && !subtitle && !meta && !action) return null
   return (
     <div className="mb-qp-gap flex min-h-qp-ctl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

@@ -19,11 +19,11 @@
   --qp-sidebar-bg: #ffffff;
   --qp-sidebar-hover: #f5f7fa;
   --qp-sidebar-active: #fff4e8;
-  --qp-sidebar-text: #303b4d;
+  --qp-sidebar-text: #498392;
   --qp-sidebar-muted: #697486;
-  --qp-sidebar-icon: #526071;
+  --qp-sidebar-icon: #498392;
   --qp-sidebar-border: #e8ebf0;
-  --qp-sidebar-active-text: #283347;
+  --qp-sidebar-active-text: #498392;
   --qp-sidebar-width: 232px;
 
   /* Content */
@@ -58,6 +58,9 @@
   --qp-th-bg: #fafbfc;
   --qp-th-text: #111827;
   --qp-row-border: #edf0f3;
+  --qp-grid-border: #e5e7eb;
+  /* Header underline: one step stronger so the header reads apart from the data. */
+  --qp-grid-border-strong: #d1d5db;
   --qp-row-hover: #f8f9fb;
 
   /* Status */
@@ -129,8 +132,8 @@
 /* ─── Density — comfortable (roomy) default; compact via [data-density] ───── */
 :root,
 html[data-density='comfortable'] {
-  --qp-header-h: 88px;
-  --qp-title-size: 22px;
+  --qp-header-h: 72px;
+  --qp-title-size: 20px;
   --qp-nav-h: 42px;
   --qp-sidebar-w: 232px;
   --qp-sidebar-rail-w: 64px;
@@ -359,21 +362,22 @@ input[type='radio'] {
   text-align: left;
   font-size: var(--qp-font-th);
   font-weight: 700;
+  text-transform: uppercase;
   color: var(--qp-th-text);
-  border-bottom: 1px solid var(--qp-row-border);
+  border-bottom: 1px solid var(--qp-grid-border-strong);
   white-space: nowrap;
 }
 
 .qp-table tbody td {
   padding: var(--qp-cell-py) var(--qp-cell-px);
-  border-bottom: 1px solid var(--qp-row-border);
+  border-bottom: 1px solid var(--qp-grid-border);
   color: var(--qp-text-primary);
   vertical-align: middle;
 }
 
-.qp-table--bordered thead th + th,
-.qp-table--bordered tbody td + td {
-  border-left: 1px solid var(--qp-row-border);
+.qp-table thead th + th,
+.qp-table tbody td + td {
+  border-left: 1px solid var(--qp-grid-border);
 }
 
 .qp-table--striped tbody tr:nth-child(even of :not(.qp-expanded-row)) td {
@@ -410,7 +414,7 @@ input[type='radio'] {
   right: 0;
   z-index: 2;
   background-color: var(--qp-card);
-  box-shadow: inset 1px 0 0 var(--qp-row-border), -6px 0 8px -6px rgba(16, 24, 40, 0.12);
+  box-shadow: -6px 0 8px -6px rgba(16, 24, 40, 0.12);
 }
 
 .qp-table thead th.qp-cell-sticky-right {
