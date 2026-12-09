@@ -57,6 +57,8 @@ export default function PayinPage() {
     page_size: parseAsInteger.withDefault(10),
   })
   const statusFilterValue = filters.review_reason === 'EXPIRED' ? 'EXPIRED' : filters.status
+  /** Pending queues hide Action Time and Reason: those only carry values once a row is actioned. */
+  const isPendingView = filters.status === 'INITIATE' || filters.status === 'IN_PROCESS'
   const isInjectMode = filters.inject === '1'
   const [rows, setRows] = useState<PayinListItem[]>([])
   const [pagination, setPagination] = useState<Pagination | null>(null)
@@ -684,11 +686,11 @@ export default function PayinPage() {
             { key: 'utr', heading: 'UTR', nowrap: true },
             { key: 'method', heading: 'METHOD', nowrap: true },
             { key: 'inprog', heading: 'IN PROGRESS TIME', nowrap: true },
-            { key: 'actionTime', heading: 'ACTION TIME', nowrap: true },
+            ...(isPendingView ? [] : [{ key: 'actionTime', heading: 'ACTION TIME', nowrap: true }]),
             { key: 'type', heading: 'TYPE', nowrap: true },
             { key: 'status', heading: 'STATUS', align: 'center' as const, nowrap: true },
-            { key: 'reason', heading: 'REASON', nowrap: true },
-            { key: 'actions', heading: 'ACTION', align: 'center' as const, nowrap: true },
+            ...(isPendingView ? [] : [{ key: 'reason', heading: 'REASON', nowrap: true }]),
+            { key: 'actions', heading: 'ACTION', align: 'center' as const, nowrap: true, sticky: 'right' as const },
           ]}
           rows={rows.map((row) => ({
             ...(canFilterMerchants

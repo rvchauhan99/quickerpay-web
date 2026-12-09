@@ -222,6 +222,8 @@ export type DataTableColumn = {
   align?: 'left' | 'right' | 'center'
   nowrap?: boolean
   width?: string
+  /** Pin the column to the right edge while the table scrolls sideways (row actions). */
+  sticky?: 'right'
 }
 
 function cellClass(col: DataTableColumn): string {
@@ -229,6 +231,7 @@ function cellClass(col: DataTableColumn): string {
     'qp-tabular',
     col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : '',
     col.nowrap ? 'qp-cell-nowrap' : '',
+    col.sticky === 'right' ? 'qp-cell-sticky-right' : '',
   ].join(' ')
 }
 
@@ -299,7 +302,12 @@ export function DataTable({
                 <th
                   key={col.key}
                   scope="col"
-                  className={col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : undefined}
+                  className={
+                    [
+                      col.align === 'right' ? 'qp-cell-right' : col.align === 'center' ? 'qp-cell-center' : '',
+                      col.sticky === 'right' ? 'qp-cell-sticky-right' : '',
+                    ].join(' ').trim() || undefined
+                  }
                   style={col.width ? { width: col.width } : undefined}
                 >
                   {col.heading}

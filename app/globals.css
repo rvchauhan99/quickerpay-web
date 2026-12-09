@@ -404,6 +404,20 @@ input[type='radio'] {
   white-space: nowrap;
 }
 
+/* Row actions stay in view while a wide table scrolls sideways. */
+.qp-table .qp-cell-sticky-right {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background-color: var(--qp-card);
+  box-shadow: inset 1px 0 0 var(--qp-row-border), -6px 0 8px -6px rgba(16, 24, 40, 0.12);
+}
+
+.qp-table thead th.qp-cell-sticky-right {
+  z-index: 11;
+  background-color: var(--qp-th-bg);
+}
+
 /* Tabular numbers */
 .qp-tabular {
   font-variant-numeric: tabular-nums;
