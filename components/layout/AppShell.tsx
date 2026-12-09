@@ -11,7 +11,7 @@ import { roleLabel } from '@/lib/labels'
 import { isLabConsole } from '@/lib/lab'
 import { hasMenu, useSession } from '@/lib/session'
 import { formatNavBadgeCount, useNavQueueCounts } from '@/lib/useNavQueueCounts'
-import { PageBackContext } from '@/lib/pageBack'
+import { HeaderActionsSlotContext, PageBackContext } from '@/lib/pageBack'
 import { ArrowLeft, FlaskConical, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
 
 const SIDEBAR_COLLAPSED_KEY = 'qp.ui.sidebarCollapsed'
@@ -340,6 +340,7 @@ export function AppShell({
   const [pageBackCount, setPageBackCount] = useState(0)
   const registerPageBack = useCallback((delta: 1 | -1) => setPageBackCount((count) => count + delta), [])
   const showHeaderBack = pageBackCount === 0 && pathname !== '/dashboard'
+  const [headerActionsSlot, setHeaderActionsSlot] = useState<HTMLElement | null>(null)
   
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -763,10 +764,14 @@ export function AppShell({
               <h1 className="truncate text-[length:var(--qp-title-size)] font-bold tracking-[-0.02em] text-qp-ink">{title}</h1>
             ) : null}
           </div>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {/* PageHeader portals its primary action (e.g. Create Banker) here on sm and up. */}
+            <div ref={setHeaderActionsSlot} className="hidden shrink-0 items-center gap-2 sm:flex" />
           <HeaderToggles
             onlineBankers={queueCounts.online_bankers}
             activePaymentMethods={queueCounts.active_payment_methods}
           />
+          </div>
         </header>
 
         {forcePasswordChange ? (
@@ -830,7 +835,9 @@ export function AppShell({
 
         {/* Page content */}
         <main className="mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-qp-page-x py-qp-page">
-          <PageBackContext.Provider value={registerPageBack}>{children}</PageBackContext.Provider>
+          <PageBackContext.Provider value={registerPageBack}>
+            <HeaderActionsSlotContext.Provider value={headerActionsSlot}>{children}</HeaderActionsSlotContext.Provider>
+          </PageBackContext.Provider>
         </main>
       </div>
     </div>
