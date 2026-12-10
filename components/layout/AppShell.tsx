@@ -199,8 +199,8 @@ const PRIMARY_LINKS: PrimaryLink[] = [
     code: 'ROUTING',
     label: 'Routing',
     href: '/routing',
-    /** Admin's routing-only door; Super Admin edits routing inside Exchange Master. */
-    roles: ['ADMIN'],
+    /** Routing-only door: Admin (without Exchange Master) and Super Admin. */
+    roles: ['SUPER_ADMIN', 'ADMIN'],
   },
   { key: 'parties', code: 'PARTIES', label: 'Party Master', href: '/parties' },
   { key: 'pending-deposit', code: 'PAYIN', label: 'Pending Deposit', href: '/payin' },

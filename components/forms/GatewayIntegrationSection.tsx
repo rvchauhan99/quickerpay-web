@@ -38,14 +38,23 @@ interface DeliveryPage {
 
 /**
  * Callback URL, webhook secret, key rotation and the pay-out authenticator live on the
- * merchant form and the Authenticator rail, so this card does not repeat them. Base URL,
- * Pay-In expiry, IP allowlist and return hosts stay at their defaults and are not shown.
+ * merchant form and the Authenticator rail, so this card does not repeat them. Base URL and
+ * return hosts stay at their defaults and are not shown. Payment expiry (in minutes) and the
+ * IP allowlist (blank = every IP allowed) are edited here.
  */
 type PendingConfirm =
   | { kind: 'revoke'; keyId: string; prefix: string }
   | { kind: 'status'; next: 'ACTIVE' | 'DISABLED' }
 
 const DELIVERY_PAGE_SIZE = 10
+const MAX_EXPIRY_MINUTES = 1440
+
+function parseIpList(value: string): string[] {
+  return value
+    .split(/[\s,]+/)
+    .map((ip) => ip.trim())
+    .filter((ip) => ip.length > 0)
+}
 
 function formatWhen(value: string | null): string {
   return formatDateTimeIst(value)
@@ -64,11 +73,15 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
   const [reveal, setReveal] = useState<GatewaySecretReveal | null>(null)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
   const [newKeyLabel, setNewKeyLabel] = useState('')
+  const [expiryMinutesDraft, setExpiryMinutesDraft] = useState('')
+  const [ipAllowlistDraft, setIpAllowlistDraft] = useState('')
 
   const base = `/api/v1/merchants/${merchantId}/gateway`
 
   const applyConfig = useCallback((next: GatewayConfigView) => {
     setConfig(next)
+    setExpiryMinutesDraft(String(Math.round(next.payin_expiry_seconds / 60)))
+    setIpAllowlistDraft(next.ip_allowlist.join(', '))
   }, [])
 
   const loadConfig = useCallback(async () => {
@@ -132,6 +145,24 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
       await loadConfig()
       onChanged()
     })
+
+  const handleSaveSettings = () => {
+    const trimmed = expiryMinutesDraft.trim()
+    const minutes = Number(trimmed)
+    if (!/^\d+$/.test(trimmed) || minutes < 1 || minutes > MAX_EXPIRY_MINUTES) {
+      toast.error(`Payment expiry must be a whole number of minutes from 1 to ${MAX_EXPIRY_MINUTES}`)
+      return
+    }
+    void run('settings', async () => {
+      await apiRequest(base, {
+        method: 'PATCH',
+        body: { payin_expiry_seconds: minutes * 60, ip_allowlist: parseIpList(ipAllowlistDraft) },
+      })
+      toast.success('Settings saved')
+      await loadConfig()
+      onChanged()
+    })
+  }
 
   const handleTestWebhook = () =>
     run('test', async () => {
@@ -242,9 +273,37 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
               <StatusBadge status={config.status ?? 'DISABLED'} />
             </div>
           </FormField>
+          <FormField label="Payment expiry (minutes)" hint="How long a pay-in link stays open. Default 15.">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_EXPIRY_MINUTES}
+              step={1}
+              value={expiryMinutesDraft}
+              onChange={(event) => setExpiryMinutesDraft(event.target.value)}
+              disabled={!canEdit}
+              aria-label="Payment expiry (minutes)"
+            />
+          </FormField>
+          <FormField
+            label="Allowed IPs"
+            hint="Separate with commas. Leave blank to allow all IPs; requests from other IPs are blocked."
+          >
+            <Input
+              value={ipAllowlistDraft}
+              onChange={(event) => setIpAllowlistDraft(event.target.value)}
+              placeholder="All IPs allowed"
+              disabled={!canEdit}
+              aria-label="Allowed IPs"
+            />
+          </FormField>
         </FormGrid>
         {canEdit ? (
           <div className="mt-3 flex flex-wrap gap-2">
+            <PrimaryButton onClick={handleSaveSettings} loading={busy === 'settings'} disabled={busy !== null}>
+              Save settings
+            </PrimaryButton>
             <OutlineButton onClick={() => void handleTestWebhook()} disabled={busy !== null || !config.webhook_url || !isActive}>
               {busy === 'test' ? 'Sending…' : 'Send test webhook'}
             </OutlineButton>
