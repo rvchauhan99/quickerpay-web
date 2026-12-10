@@ -37,7 +37,7 @@ export function FormField({
     <div className={`flex min-w-0 flex-col gap-qp-label ${width ? WIDTH_CLASS[width] : ''}`}>
       <label
         htmlFor={htmlFor}
-        className={`${wrap ? 'whitespace-normal' : 'truncate'} text-qp-label font-medium leading-tight text-qp-label-ink`}
+        className={`${wrap ? 'whitespace-normal' : 'truncate'} text-qp-label font-medium leading-tight text-qp-ink-2`}
       >
         {label}
         {required ? <span className="ml-0.5 text-qp-danger">*</span> : null}

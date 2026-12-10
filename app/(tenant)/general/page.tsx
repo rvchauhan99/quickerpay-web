@@ -237,7 +237,7 @@ function PositionColumn({
             <tr>
               <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Name</th>
               <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Code</th>
-              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] text-right font-medium">
+              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">
                 {tone === 'credit' ? 'Credit' : 'Debit'}
               </th>
             </tr>
@@ -260,7 +260,7 @@ function PositionColumn({
               <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)]" colSpan={2}>
                 Total {tone === 'credit' ? 'Credit' : 'Debit'}
               </td>
-              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-right tabular-nums">
+              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
                 <MoneyDisplay amountMinor={side.total_minor} />
               </td>
             </tr>
@@ -301,7 +301,7 @@ function SectionBlock({
             ) : null}
           </td>
           <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-[var(--qp-text-secondary)]">{row.code}</td>
-          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-right tabular-nums">
+          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
             <MoneyDisplay amountMinor={row.amount_minor} />
           </td>
         </tr>
@@ -324,7 +324,7 @@ function SyntheticRow({
           {SYNTHETIC_LABELS[synthetic.key]}
         </DrillLabel>
       </td>
-      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-right tabular-nums">
+      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
         <MoneyDisplay amountMinor={synthetic.amount_minor} />
       </td>
     </tr>

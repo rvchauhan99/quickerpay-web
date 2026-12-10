@@ -140,13 +140,13 @@ html[data-density='comfortable'] {
   --qp-page-pad: 16px;
   --qp-page-pad-x: 20px;
   --qp-gap: 14px;
-  --qp-card-pad: 18px;
-  --qp-control-h: 40px;
-  --qp-control-h-sm: 32px;
-  --qp-control-px: 12px;
-  --qp-field-gap-x: 14px;
-  --qp-field-gap-y: 14px;
-  --qp-label-gap: 6px;
+  --qp-card-pad: 22px;
+  --qp-control-h: 44px;
+  --qp-control-h-sm: 34px;
+  --qp-control-px: 14px;
+  --qp-field-gap-x: 20px;
+  --qp-field-gap-y: 18px;
+  --qp-label-gap: 8px;
   --qp-cell-py: 13px;
   --qp-cell-px: 16px;
   --qp-th-py: 13px;
@@ -154,8 +154,8 @@ html[data-density='comfortable'] {
   --qp-font-table: 14px;
   --qp-font-label: 14px;
   --qp-font-th: 13px;
-  --qp-radius: 9px;
-  --qp-radius-card: 16px;
+  --qp-radius: 7px;
+  --qp-radius-card: 12px;
 }
 
 html[data-density='compact'] {
@@ -288,7 +288,7 @@ textarea:focus-visible {
   .qp-control {
     height: var(--qp-control-h);
     width: 100%;
-    border: 1px solid var(--qp-border);
+    border: 1px solid var(--qp-border-dark);
     border-radius: var(--qp-radius);
     background-color: var(--qp-card);
     color: var(--qp-text-primary);
@@ -297,10 +297,10 @@ textarea:focus-visible {
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .qp-control::placeholder {
-    color: #a3abb8;
+    color: #9aa3b0;
   }
   .qp-control:hover:not(:disabled):not(:focus) {
-    border-color: var(--qp-border-dark);
+    border-color: #c3cad5;
   }
   .qp-control:focus {
     outline: none;
@@ -359,7 +359,7 @@ input[type='radio'] {
   z-index: 10;
   background-color: var(--qp-th-bg);
   padding: var(--qp-th-py) var(--qp-cell-px);
-  text-align: left;
+  text-align: center;
   font-size: var(--qp-font-th);
   font-weight: 700;
   text-transform: uppercase;
@@ -370,6 +370,7 @@ input[type='radio'] {
 
 .qp-table tbody td {
   padding: var(--qp-cell-py) var(--qp-cell-px);
+  text-align: center;
   border-bottom: 1px solid var(--qp-grid-border);
   color: var(--qp-text-primary);
   vertical-align: middle;
@@ -397,7 +398,22 @@ input[type='radio'] {
 }
 
 .qp-table .qp-cell-right {
-  text-align: right;
+  text-align: center;
+}
+
+/* All tables center their content; flex wrappers (action buttons, badges) too. */
+.qp-table td > .flex,
+.qp-table th > .flex {
+  justify-content: center;
+}
+
+/* Expanded detail panels keep normal reading alignment. */
+.qp-table tbody .qp-expanded-row td {
+  text-align: left;
+}
+
+.qp-table .qp-expanded-row td > .flex {
+  justify-content: normal;
 }
 
 .qp-table .qp-cell-center {
