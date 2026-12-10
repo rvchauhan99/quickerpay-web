@@ -15,7 +15,7 @@ import type {
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageHeader, OutlineButton, ErrorAlert, PageLoading } from '@/components/ui/PageHeader'
-import { ExportButton, TableSkeleton, StatCard } from '@/components/ui/FilterBar'
+import { ExportButton, TableSkeleton } from '@/components/ui/FilterBar'
 import { apiRequest, ApiClientError } from '@/lib/api'
 import { formatDateTimeIst } from '@/lib/datetime'
 import { downloadExport } from '@/lib/export'
@@ -41,7 +41,7 @@ const SECTION_LABELS: Record<string, string> = {
 }
 
 const DRILL_LINK_CLASS =
-  'font-medium text-[var(--qp-primary)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--qp-primary)]'
+  'text-inherit underline-offset-2 hover:text-[var(--qp-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--qp-primary)]'
 
 function hrefForGeneralRow(sectionKey: GeneralSectionKey, row: GeneralRow): string | null {
   if (sectionKey === 'BANKER') {
@@ -179,15 +179,6 @@ export default function GeneralPage() {
         </p>
       ) : (
         <>
-          <div className="mb-qp-gap grid gap-qp-gap sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total Credit" tone="success">
-              <MoneyDisplay amountMinor={position.credit.total_minor} />
-            </StatCard>
-            <StatCard label="Total Debit" tone="danger">
-              <MoneyDisplay amountMinor={-position.debit.total_minor} />
-            </StatCard>
-          </div>
-
           <div className="grid gap-qp-gap lg:grid-cols-2">
             <PositionColumn
               title="ASSETS (Credit)"
@@ -201,6 +192,11 @@ export default function GeneralPage() {
               side={position.debit}
               menus={menus}
             />
+          </div>
+
+          <div className="mt-qp-gap grid gap-qp-gap sm:grid-cols-2">
+            <TotalCard label="Total Credit" tone="credit" amountMinor={position.credit.total_minor} />
+            <TotalCard label="Total Debit" tone="debit" amountMinor={-position.debit.total_minor} />
           </div>
         </>
       )}
@@ -223,11 +219,15 @@ function PositionColumn({
     tone === 'credit'
       ? 'bg-qp-success-bg text-qp-success'
       : 'bg-qp-danger-bg text-qp-danger'
+  const totalRowClass =
+    tone === 'credit'
+      ? '[&>td]:!bg-[var(--qp-success-bg)]'
+      : '[&>td]:!bg-[var(--qp-danger-bg)]'
   const empty =
     side.sections.length === 0 && side.synthetics.length === 0
 
   return (
-    <section className="overflow-hidden rounded-[15px] border border-qp-border bg-qp-card">
+    <section className="overflow-hidden rounded-qp-card border border-qp-border bg-qp-card">
       <header className={`border-b border-[var(--qp-row-border)] px-4 py-3.5 text-[15px] font-semibold ${headerClass}`}>
         {title}
       </header>
@@ -235,9 +235,9 @@ function PositionColumn({
         <table className="qp-table qp-table--bordered min-w-full">
           <thead>
             <tr>
-              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Name</th>
-              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">Code</th>
-              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] font-medium">
+              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] !text-left font-medium">Name</th>
+              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] !text-left font-medium">Code</th>
+              <th className="px-[var(--qp-cell-px)] py-[var(--qp-th-py)] !text-right font-medium">
                 {tone === 'credit' ? 'Credit' : 'Debit'}
               </th>
             </tr>
@@ -256,11 +256,11 @@ function PositionColumn({
             {side.synthetics.map((synthetic) => (
               <SyntheticRow key={synthetic.key} synthetic={synthetic} menus={menus} />
             ))}
-            <tr className="border-t border-[var(--qp-border)] bg-[var(--qp-surface)] font-semibold">
-              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)]" colSpan={2}>
+            <tr className={`font-semibold ${totalRowClass}`}>
+              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-left" colSpan={2}>
                 Total {tone === 'credit' ? 'Credit' : 'Debit'}
               </td>
-              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
+              <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-right tabular-nums">
                 <MoneyDisplay amountMinor={side.total_minor} />
               </td>
             </tr>
@@ -280,17 +280,17 @@ function SectionBlock({
 }) {
   return (
     <>
-      <tr className="bg-[var(--qp-surface)]">
+      <tr className="[&>td]:!bg-[var(--qp-muted-bg)]">
         <td
           colSpan={3}
-          className="px-[var(--qp-cell-px)] py-[calc(var(--qp-cell-py)/2)] text-[11px] font-semibold uppercase tracking-wide text-[var(--qp-text-secondary)]"
+          className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-left font-semibold uppercase text-[var(--qp-text-primary)]"
         >
           {SECTION_LABELS[section.key] ?? section.key}
         </td>
       </tr>
       {section.rows.map((row) => (
-        <tr key={row.id} className="border-t border-[var(--qp-border)]">
-          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-[var(--qp-text)]">
+        <tr key={row.id}>
+          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-left text-[var(--qp-text)]">
             <DrillLabel href={hrefForGeneralRow(section.key, row)} menus={menus}>
               {row.name}
             </DrillLabel>
@@ -300,8 +300,8 @@ function SectionBlock({
               </p>
             ) : null}
           </td>
-          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] text-[var(--qp-text-secondary)]">{row.code}</td>
-          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
+          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-left text-[var(--qp-text-secondary)]">{row.code}</td>
+          <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-right tabular-nums">
             <MoneyDisplay amountMinor={row.amount_minor} />
           </td>
         </tr>
@@ -318,15 +318,38 @@ function SyntheticRow({
   menus: MenuGrant[]
 }) {
   return (
-    <tr className="border-t border-[var(--qp-border)] bg-[var(--qp-warning-bg)]">
-      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] font-medium text-[var(--qp-text)]" colSpan={2}>
+    <tr className="[&>td]:bg-[var(--qp-th-bg)]">
+      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-left font-semibold text-[var(--qp-text)]" colSpan={2}>
         <DrillLabel href={hrefForSynthetic(synthetic.key)} menus={menus}>
           {SYNTHETIC_LABELS[synthetic.key]}
         </DrillLabel>
       </td>
-      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] tabular-nums">
+      <td className="px-[var(--qp-cell-px)] py-[var(--qp-cell-py)] !text-right tabular-nums">
         <MoneyDisplay amountMinor={synthetic.amount_minor} />
       </td>
     </tr>
+  )
+}
+
+function TotalCard({
+  label,
+  tone,
+  amountMinor,
+}: {
+  label: string
+  tone: 'credit' | 'debit'
+  amountMinor: number
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 rounded-qp-card border border-qp-border bg-qp-card px-qp-card py-5 text-center">
+      <p className="text-sm text-[var(--qp-text-muted)]">{label}</p>
+      <p
+        className={`text-[22px] font-semibold leading-tight ${
+          tone === 'credit' ? 'text-qp-success' : 'text-qp-danger'
+        }`}
+      >
+        <MoneyDisplay amountMinor={amountMinor} />
+      </p>
+    </div>
   )
 }

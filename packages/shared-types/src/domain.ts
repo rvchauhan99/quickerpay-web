@@ -62,6 +62,8 @@ export const MENU_CODES = [
   'SUPPORT',
   'SUPAGO_BANKS',
   'CRICI_BANKS',
+  /** Admin-only: Exchange Master deposit + withdrawal routing without full Exchange Master. */
+  'ROUTING',
 ] as const
 export type MenuCode = (typeof MENU_CODES)[number]
 

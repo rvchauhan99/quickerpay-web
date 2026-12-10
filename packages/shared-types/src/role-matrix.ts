@@ -19,8 +19,14 @@ type MenuCeiling = Partial<Record<MenuCode, readonly MenuAction[]>>
 /** Reserved for V2 Support CRM — not grantable; no Phase 1 screen. */
 const GRANTABLE_MENU_CODES = MENU_CODES.filter((menu) => menu !== 'SUPPORT')
 
+/**
+ * ROUTING: Exchange Master deposit + withdrawal routing only (Admin's screen).
+ * Super Admin holds it so it can grant it; an Auditor never holds it.
+ */
+const ROUTING_ACTIONS: readonly MenuAction[] = ['can_view', 'can_edit']
+
 const SUPER_ADMIN_CEILING: MenuCeiling = Object.fromEntries(
-  GRANTABLE_MENU_CODES.map((menu) => [menu, ALL_ACTIONS]),
+  GRANTABLE_MENU_CODES.map((menu) => [menu, menu === 'ROUTING' ? ROUTING_ACTIONS : ALL_ACTIONS]),
 )
 
 const BANKER_CEILING: MenuCeiling = {
@@ -53,7 +59,7 @@ const OPERATOR_CEILING: MenuCeiling = {
 }
 
 const AUDITOR_CEILING: MenuCeiling = Object.fromEntries(
-  GRANTABLE_MENU_CODES.filter((menu) => menu !== 'SETTINGS').map((menu) => [menu, VIEW_EXPORT]),
+  GRANTABLE_MENU_CODES.filter((menu) => menu !== 'SETTINGS' && menu !== 'ROUTING').map((menu) => [menu, VIEW_EXPORT]),
 )
 
 /** Exchange Master portal: read-only except Add Pay-In and bank-only withdrawal entry. */
