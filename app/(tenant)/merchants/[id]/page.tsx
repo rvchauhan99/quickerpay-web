@@ -63,7 +63,6 @@ interface CriciStatus {
 type WithdrawRoutingMode = 'queue' | 'direct'
 type PanelIntegrationType = 'none' | 'supago' | 'crici'
 type AdvancedSectionId =
-  | 'contacts'
   | 'portal'
   | 'portal_users'
   | 'agent'
@@ -106,7 +105,7 @@ export default function MerchantDetailPage() {
   const [gatewayConfig, setGatewayConfig] = useState<GatewayConfigView | null>(null)
   const [webhookUrlDraft, setWebhookUrlDraft] = useState('')
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-  const [advancedSection, setAdvancedSection] = useState<AdvancedSectionId>('contacts')
+  const [advancedSection, setAdvancedSection] = useState<AdvancedSectionId>('portal')
   const [secretRegenConfirm, setSecretRegenConfirm] = useState(false)
   const [secretRegenBusy, setSecretRegenBusy] = useState(false)
   const [keyRotateConfirm, setKeyRotateConfirm] = useState(false)
@@ -224,6 +223,7 @@ export default function MerchantDetailPage() {
   const canEdit = hasMenu(menus, 'MERCHANTS', 'can_edit')
   const canEditRouting = Boolean(isSuperAdmin && canEdit)
   const canEditBankAdmins = Boolean(isSuperAdmin && canEdit)
+  const canCopySecrets = Boolean(isSuperAdmin && canEdit)
 
   const handlePrimaryUpdate = async () => {
     if (!accessToken || !params.id || savingPrimary) return
@@ -565,26 +565,20 @@ export default function MerchantDetailPage() {
     }
   }
 
-  const handlePortalResetPassword = async () => {
-    const portalUserId = merchant?.portal_user_id
-    const temp = portalPassword.trim()
-    if (!accessToken || !portalUserId || !temp || portalBusy) return
-    setPortalBusy(true)
+  /** Audited Super Admin read of a live gateway secret, fetched only when Copy is clicked. */
+  const loadGatewaySecret = async (
+    path: string,
+    field: 'api_key' | 'webhook_secret',
+  ): Promise<string | null> => {
+    if (!accessToken || !params.id) return null
     try {
-      await apiRequest(`/api/v1/users/${portalUserId}/reset-password`, {
-        method: 'POST',
+      const revealed = await apiRequest<GatewaySecretReveal>(`/api/v1/merchants/${params.id}/gateway/${path}`, {
         token: accessToken,
-        body: { temporary_password: temp, require_password_change: true },
       })
-      setPortalOncePassword(temp)
-      setPortalPassword('')
-      toast.success('Portal password reset. Sessions revoked — copy the temporary password now.')
+      return revealed[field] ?? null
     } catch (caught) {
-      toast.error(
-        caught instanceof ApiClientError ? caught.displayMessage() : 'Could not reset portal password',
-      )
-    } finally {
-      setPortalBusy(false)
+      toast.error(caught instanceof ApiClientError ? caught.displayMessage() : 'Could not read the value to copy')
+      return null
     }
   }
 
@@ -651,12 +645,11 @@ export default function MerchantDetailPage() {
   const openAdvancedSettings = () => {
     const preferGateway =
       merchant?.integration_type === 'API' || Boolean(gatewayConfig?.enabled)
-    setAdvancedSection(preferGateway ? 'gateway' : 'contacts')
+    setAdvancedSection(preferGateway ? 'gateway' : 'portal')
     setIsDrawerOpen(true)
   }
 
   const advancedNavSections: DrawerSectionNavItem[] = [
-    { id: 'contacts', label: 'Contacts' },
     {
       id: 'portal',
       label: 'Portal',
@@ -735,7 +728,7 @@ export default function MerchantDetailPage() {
       ) : (
         <FormShell compact width="full">
           <FormSection title={merchantLabel()}>
-            <FormGrid cols={3}>
+            <FormGrid cols={5}>
               <FormField label={`${merchantLabel()} Code`} wrap>
                 <Input value={merchant.merchant_code} readOnly />
               </FormField>
@@ -745,8 +738,6 @@ export default function MerchantDetailPage() {
               <FormField label="Display Name" wrap>
                 <Input value={merchant.display_name} readOnly />
               </FormField>
-            </FormGrid>
-            <FormGrid cols={2} className="mt-qp-gap">
               <FormField label="Deposit Charge (%)" wrap>
                 <RateInput
                   id="edit-payin"
@@ -764,8 +755,8 @@ export default function MerchantDetailPage() {
                 />
               </FormField>
             </FormGrid>
-            <div className="mt-qp-gap flex flex-col gap-qp-field-y">
-              <FormField label="URL (Webhook)" wrap>
+            <FormGrid cols={2} className="mt-qp-field-y">
+              <FormField label="Callback URL" wrap>
                 <div className="flex min-w-0 items-center gap-2">
                   {gatewayConfig?.enabled && isSuperAdmin && canEdit ? (
                     <>
@@ -775,11 +766,11 @@ export default function MerchantDetailPage() {
                         placeholder="https://panel.example.com/webhook"
                         className="min-w-0 flex-1 font-mono text-xs"
                         disabled={savingPrimary}
-                        aria-label="Webhook URL"
+                        aria-label="Callback URL"
                       />
                       {webhookUrlDraft.trim() ? (
                         <span className="shrink-0">
-                          <CopyButton value={webhookUrlDraft.trim()} label="Copy webhook URL" />
+                          <CopyButton value={webhookUrlDraft.trim()} label="Copy callback URL" />
                         </span>
                       ) : null}
                     </>
@@ -795,19 +786,12 @@ export default function MerchantDetailPage() {
                       />
                       {gatewayConfig?.webhook_url ? (
                         <span className="shrink-0">
-                          <CopyButton value={gatewayConfig.webhook_url} label="Copy webhook URL" />
+                          <CopyButton value={gatewayConfig.webhook_url} label="Copy callback URL" />
                         </span>
                       ) : null}
                     </>
                   )}
                 </div>
-              </FormField>
-              <FormField label="Payout URL (API path)" wrap>
-                <Input
-                  value={gatewayConfig?.base_url_path?.trim() || '—'}
-                  readOnly
-                  className="font-mono text-xs"
-                />
               </FormField>
               <FormField label="Assigned Bankers (Deposit Managed By)" wrap>
                 <Select
@@ -820,9 +804,9 @@ export default function MerchantDetailPage() {
                   <option value="SELECTED">Selected {bankerLabel({ plural: true })}</option>
                 </Select>
                 {bankAdminMode === 'SELECTED' && (
-                  <div className="mt-2 flex max-h-32 flex-col gap-1 overflow-y-auto rounded border bg-qp-card p-2">
+                  <div className="mt-1.5 flex max-h-20 flex-wrap gap-x-4 gap-y-1 overflow-y-auto rounded border bg-qp-card px-2 py-1.5">
                     {activeAdmins.map((admin) => (
-                      <label key={admin.id} className="flex items-center gap-2 text-sm">
+                      <label key={admin.id} className="flex items-center gap-1.5 text-sm">
                         <input
                           type="checkbox"
                           checked={bankAdminIds.includes(admin.id)}
@@ -850,6 +834,13 @@ export default function MerchantDetailPage() {
                       className="min-w-0 flex-1 font-mono"
                       aria-label="API key prefix"
                     />
+                    {canCopySecrets && activeKey?.copyable ? (
+                      <CopyButton
+                        load={() => loadGatewaySecret(`keys/${activeKey.id}/secret`, 'api_key')}
+                        label="Copy API key"
+                        successMessage="Copied API key"
+                      />
+                    ) : null}
                     {isSuperAdmin && canEdit && activeKey ? (
                       <span className="shrink-0">
                         <PrimaryButton
@@ -861,10 +852,11 @@ export default function MerchantDetailPage() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px]" style={{ color: 'var(--qp-text-muted)' }}>
-                    Prefix only on this screen. Full key is shown once when you enable, create, or rotate
-                    (use Rotate key).
-                  </p>
+                  {activeKey && !activeKey.copyable && canCopySecrets ? (
+                    <p className="text-[11px]" style={{ color: 'var(--qp-text-muted)' }}>
+                      This key was issued before Copy was available. Rotate it once to enable Copy.
+                    </p>
+                  ) : null}
                 </div>
               </FormField>
               <FormField label="Webhook secret (verifies x-sp-signature)" wrap>
@@ -880,6 +872,13 @@ export default function MerchantDetailPage() {
                       className="min-w-0 flex-1 font-mono"
                       aria-label="Webhook secret"
                     />
+                    {canCopySecrets && gatewayConfig?.enabled ? (
+                      <CopyButton
+                        load={() => loadGatewaySecret('webhook-secret', 'webhook_secret')}
+                        label="Copy webhook secret"
+                        successMessage="Copied webhook secret"
+                      />
+                    ) : null}
                     {isSuperAdmin && canEdit && gatewayConfig?.enabled ? (
                       <span className="shrink-0">
                         <PrimaryButton
@@ -891,19 +890,9 @@ export default function MerchantDetailPage() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px]" style={{ color: 'var(--qp-text-muted)' }}>
-                    Secret is shown once when you enable Gateway or regenerate. It cannot be read again.
-                  </p>
                 </div>
               </FormField>
-            </div>
-            {(canEdit || canEditBankAdmins) ? (
-              <div className="mt-qp-gap flex justify-end">
-                <PrimaryButton disabled={savingPrimary} onClick={() => void handlePrimaryUpdate()}>
-                  {savingPrimary ? 'Saving…' : 'Update'}
-                </PrimaryButton>
-              </div>
-            ) : null}
+            </FormGrid>
             <div
               className="mt-qp-gap flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2"
               style={{ borderColor: 'var(--qp-border)', backgroundColor: 'var(--qp-th-bg)' }}
@@ -946,6 +935,13 @@ export default function MerchantDetailPage() {
                   Panel off
                 </span>
               )}
+              {(canEdit || canEditBankAdmins) ? (
+                <span className="ml-auto">
+                  <PrimaryButton disabled={savingPrimary} onClick={() => void handlePrimaryUpdate()}>
+                    {savingPrimary ? 'Saving…' : 'Update'}
+                  </PrimaryButton>
+                </span>
+              ) : null}
             </div>
           </FormSection>
         </FormShell>
@@ -965,19 +961,6 @@ export default function MerchantDetailPage() {
               />
             }
           >
-          {advancedSection === 'contacts' ? (
-            <FormSection title="Contacts">
-              <FormGrid cols={2}>
-                <FormField label="Contact Email">
-                  <Input value={merchant.contact_email ?? '—'} readOnly />
-                </FormField>
-                <FormField label="Contact Mobile">
-                  <Input value={merchant.contact_mobile ?? '—'} readOnly />
-                </FormField>
-              </FormGrid>
-            </FormSection>
-          ) : null}
-
           {advancedSection === 'portal' && canEdit ? (
             <FormSection
               title="Portal"
@@ -1014,26 +997,7 @@ export default function MerchantDetailPage() {
                       </span>
                     </p>
                   ) : null}
-                  <FormField
-                    label="Temporary password"
-                    required
-                    hint="Sets a new temporary password and forces change on next portal login. Does not use the current password."
-                  >
-                    <Input
-                      type="password"
-                      value={portalPassword}
-                      onChange={(event) => setPortalPassword(event.target.value)}
-                      autoComplete="new-password"
-                      aria-label="Temporary portal password for reset"
-                    />
-                  </FormField>
                   <div className="flex flex-wrap gap-2">
-                    <PrimaryButton
-                      onClick={() => void handlePortalResetPassword()}
-                      disabled={portalBusy || !portalPassword.trim()}
-                    >
-                      Reset portal password
-                    </PrimaryButton>
                     <PrimaryButton onClick={() => setPortalDisableConfirm(true)} disabled={portalBusy}>
                       Disable portal
                     </PrimaryButton>
@@ -1750,7 +1714,7 @@ export default function MerchantDetailPage() {
       {keyRotateConfirm ? (
         <ConfirmDialog
           title="Rotate API key?"
-          subtitle="A new full key is shown once. The previous key keeps working for 24 hours."
+          subtitle="A new key is issued now. The previous key keeps working for 24 hours."
           confirmLabel="Rotate key"
           loading={keyRotateBusy}
           onConfirm={() => void handleRotateApiKey()}
@@ -1785,7 +1749,8 @@ export default function MerchantDetailPage() {
           }
         >
           <p className="mb-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-            These values are shown once and cannot be read again. Store them in the panel&apos;s secret store.
+            Store these in the panel&apos;s secret store. You can copy the live API key and webhook secret again
+            from this page.
           </p>
           {secretReveal.api_key ? (
             <FormField label="API key (x-api-key)">

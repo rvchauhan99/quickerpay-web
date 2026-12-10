@@ -30,8 +30,6 @@ export default function NewMerchantPage() {
   const [legalName, setLegalName] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [code, setCode] = useState('')
-  const [email, setEmail] = useState('')
-  const [mobile, setMobile] = useState('')
   const [payinBp, setPayinBp] = useState(400)
   const [payoutBp, setPayoutBp] = useState(200)
   const [agents, setAgents] = useState<Array<{ id: string; username: string }>>([])
@@ -118,8 +116,6 @@ export default function NewMerchantPage() {
           legal_name: legalName,
           display_name: displayName || legalName,
           merchant_code: code,
-          contact_email: email || undefined,
-          contact_mobile: mobile || undefined,
           rates: [
             { rate_kind: 'PAYIN', rate_bp: payinBp },
             { rate_kind: 'PAYOUT', rate_bp: payoutBp },
@@ -261,16 +257,7 @@ export default function NewMerchantPage() {
               <Input value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
             </FormField>
 
-            <FormField label="Contact Email" error={fieldErrors.contact_email}>
-              <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-            </FormField>
-            <FormField label="Contact Mobile" error={fieldErrors.contact_mobile}>
-              <Input type="tel" value={mobile} onChange={(event) => setMobile(event.target.value)} />
-            </FormField>
-            <FormField label="URL (Webhook)">
-              <Input value="" readOnly placeholder="Available after create" className="font-mono text-xs" />
-            </FormField>
-            <FormField label="Payout URL (API path)">
+            <FormField label="Callback URL">
               <Input value="" readOnly placeholder="Available after create" className="font-mono text-xs" />
             </FormField>
             <FormField label="Portal password" required error={fieldErrors.temporary_password}>
@@ -354,7 +341,7 @@ export default function NewMerchantPage() {
 
             <div className="col-span-1 md:col-span-2">
               <FormField label="API Key">
-                <Input value="" readOnly placeholder="Generated after save — shown once" className="font-mono" />
+                <Input value="" readOnly placeholder="Generated after save" className="font-mono" />
               </FormField>
             </div>
           </FormGrid>
@@ -372,7 +359,8 @@ export default function NewMerchantPage() {
           }
         >
           <p className="mb-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-            These values are shown once and cannot be read again. Store them in the panel&apos;s secret store.
+            Store these in the panel&apos;s secret store. You can copy the live API key and webhook secret again
+            from the {merchantLabel()} page.
           </p>
           {reveal.api_key ? (
             <FormField label="API key (x-api-key header)">

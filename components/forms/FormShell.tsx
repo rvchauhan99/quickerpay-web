@@ -53,13 +53,13 @@ export function FormShell({
   return (
     <div className="qp-panel" style={{ maxWidth }}>
       {title ? (
-        <div className="flex items-center border-b border-[var(--qp-row-border)] px-qp-card py-3.5">
-          <h3 className="text-[15px] font-semibold text-qp-ink">{title}</h3>
+        <div className="px-qp-card pt-qp-card">
+          <h3 className="text-[17px] font-semibold leading-tight text-qp-ink">{title}</h3>
         </div>
       ) : null}
 
       <form
-        className={`${compact ? 'space-y-3' : 'space-y-4'} p-qp-card`}
+        className={`${compact ? 'space-y-3' : 'space-y-5'} p-qp-card ${title ? 'pt-4' : ''}`}
         onSubmit={(event) => {
           event.preventDefault()
           if (onSubmit) {
@@ -70,13 +70,13 @@ export function FormShell({
         {children}
 
         {showFooter ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--qp-row-border)] pt-qp-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <ErrorAlert message={error ?? null} />
             {actions ? (
               <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>
             ) : null}
             {showDefaultActions ? (
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center gap-3">
                 {onCancel ? (
                   <Button variant="secondary" onClick={onCancel} disabled={loading}>
                     Cancel
@@ -111,7 +111,7 @@ export function InlineCreatePanel({
   return (
     <div className="qp-panel mb-qp-gap p-qp-card">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[15px] font-semibold text-qp-ink">{title}</p>
+        <p className="text-[17px] font-semibold text-qp-ink">{title}</p>
         <button
           type="button"
           className="flex h-7 w-7 items-center justify-center rounded-qp text-qp-subtle transition-colors hover:bg-qp-muted hover:text-qp-ink"

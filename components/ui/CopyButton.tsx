@@ -7,26 +7,45 @@ import { copyText } from '@/lib/copy'
 
 /* ─── CopyButton ─────────────────────────────────────────────────────────────
    Theme-matched icon control for copying a single field value to the clipboard.
+   Pass `load` instead of `value` when the value is fetched on click (an audited
+   secret read): the button stays enabled and copies whatever `load` returns.
 ──────────────────────────────────────────────────────────────────────────── */
 export function CopyButton({
   value,
+  load,
   label,
   className = '',
   successMessage = 'Copied',
+  disabled: disabledProp = false,
 }: {
-  value: string | null | undefined
+  value?: string | null | undefined
+  /** Fetches the value on click. Return null to cancel silently (the loader reported its own error). */
+  load?: () => Promise<string | null>
   label: string
   className?: string
   /** Toast body after a successful copy (use for one-time full secrets). */
   successMessage?: string
+  disabled?: boolean
 }) {
   const [copied, setCopied] = useState(false)
+  const [loading, setLoading] = useState(false)
   const text = (value ?? '').trim()
-  const disabled = !text || text === '—'
+  const disabled = disabledProp || loading || (!load && (!text || text === '—'))
 
   const handleClick = async () => {
     if (disabled) return
-    const ok = await copyText(text)
+    let next = text
+    if (load) {
+      setLoading(true)
+      try {
+        const loaded = await load()
+        if (loaded === null) return
+        next = loaded
+      } finally {
+        setLoading(false)
+      }
+    }
+    const ok = await copyText(next)
     if (!ok) {
       toast.error('Could not copy')
       return

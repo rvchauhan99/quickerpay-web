@@ -39,6 +39,7 @@ const LABELS: Record<MenuCode, string> = {
   SUPPORT: 'Support',
   SUPAGO_BANKS: 'Supago Banks',
   CRICI_BANKS: 'Crici Banks',
+  ROUTING: 'Routing',
 }
 
 /** Merchant / Banker see own-leg Hawala as Inter Transfer (FastTag label). */
@@ -67,6 +68,7 @@ const HREF: Partial<Record<MenuCode, string>> = {
   AUDIT: '/audit',
   SETTINGS: '/settings',
   GENERAL: '/general',
+  ROUTING: '/routing',
 }
 
 /* ─── Inline SVG icons (no external dependency) ───────────────────────────── */
@@ -161,6 +163,11 @@ const NAV_ICONS: Partial<Record<MenuCode, React.ReactNode>> = {
       <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>
   ),
+  ROUTING: (
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>
+    </svg>
+  ),
   GENERAL: (
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/><line x1="6.5" y1="8" x2="6.5" y2="8.01"/><line x1="17.5" y1="8" x2="17.5" y2="8.01"/>
@@ -187,6 +194,14 @@ type PrimaryLink = {
 const PRIMARY_LINKS: PrimaryLink[] = [
   { key: 'dashboard', code: 'DASHBOARD', label: 'Dashboard', href: '/dashboard' },
   { key: 'exchange', code: 'MERCHANTS', label: 'Exchange Master', href: '/merchants' },
+  {
+    key: 'routing',
+    code: 'ROUTING',
+    label: 'Routing',
+    href: '/routing',
+    /** Admin's routing-only door; Super Admin edits routing inside Exchange Master. */
+    roles: ['ADMIN'],
+  },
   { key: 'parties', code: 'PARTIES', label: 'Party Master', href: '/parties' },
   { key: 'pending-deposit', code: 'PAYIN', label: 'Pending Deposit', href: '/payin' },
   { key: 'pending-withdrawal', code: 'PAYOUT', label: 'Pending Withdrawal', href: '/payout?status=INITIATE' },

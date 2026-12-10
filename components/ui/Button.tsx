@@ -8,7 +8,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'border border-transparent bg-[var(--qp-primary)] text-white hover:bg-[var(--qp-primary-dark)]',
   secondary:
-    'border border-transparent bg-[var(--qp-btn-secondary-bg)] text-[var(--qp-btn-secondary-text)] hover:bg-[var(--qp-btn-secondary-hover)]',
+    'border border-[var(--qp-border-dark)] bg-[var(--qp-card)] text-[var(--qp-text-primary)] hover:bg-[var(--qp-muted-bg)]',
   danger:
     'border border-transparent bg-[var(--qp-danger)] text-white hover:brightness-95',
   success:
@@ -19,7 +19,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: 'h-qp-ctl-sm gap-1.5 px-3 text-xs',
-  md: 'h-qp-ctl gap-2 px-4 text-[13px]',
+  md: 'h-qp-ctl gap-2 px-5 text-sm',
 }
 
 export function buttonClassName(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className = ''): string {

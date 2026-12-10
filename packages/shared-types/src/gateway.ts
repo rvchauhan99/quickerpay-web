@@ -180,6 +180,8 @@ export interface GatewayApiKeyItem {
   last_used_at: string | null
   created_at: string
   revoked_at: string | null
+  /** Super Admin can copy this key again (GET .../keys/:keyId/secret). False for keys issued before copy existed. */
+  copyable: boolean
 }
 
 export interface GatewayConfigView {
@@ -198,7 +200,11 @@ export interface GatewayConfigView {
   base_url_path: string
 }
 
-/** Returned once on enable / key create / key rotate / secret regenerate. */
+/**
+ * Returned on enable / key create / key rotate / secret regenerate. Super Admin can read the
+ * live API key and webhook secret again (audited) from GET .../keys/:keyId/secret and
+ * GET .../webhook-secret.
+ */
 export interface GatewaySecretReveal {
   api_key?: string
   key?: GatewayApiKeyItem

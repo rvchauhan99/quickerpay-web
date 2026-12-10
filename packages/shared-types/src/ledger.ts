@@ -38,6 +38,32 @@ export interface LedgerLine {
   remark: string | null
   reference: string | null
   utr: string | null
+  /**
+   * Ledger screen CHECK (cross-verify) flag. Present only for Super Admin / Admin
+   * on rows that can be ticked; absent for every other role and for the opening row.
+   */
+  checked?: boolean
+}
+
+/** Source table of a ticked statement row (ledger_row_checks.row_source). */
+export const LEDGER_ROW_SOURCES = [
+  'LEDGER_ENTRY',
+  'COMMISSION_LEDGER_ENTRY',
+  'COMMISSION_SNAPSHOT',
+  'PAYOUT_REQUEST',
+] as const
+export type LedgerRowSource = (typeof LEDGER_ROW_SOURCES)[number]
+
+/** PUT /ledger/checks body. */
+export interface SetLedgerRowCheckRequest {
+  row_id: string
+  checked: boolean
+}
+
+export interface LedgerRowCheck {
+  row_id: string
+  row_source: LedgerRowSource
+  checked: boolean
 }
 
 export interface LedgerStatement {

@@ -36,21 +36,16 @@ interface DeliveryPage {
   total: number
 }
 
+/**
+ * Callback URL, webhook secret, key rotation and the pay-out authenticator live on the
+ * merchant form and the Authenticator rail, so this card does not repeat them. Base URL,
+ * Pay-In expiry, IP allowlist and return hosts stay at their defaults and are not shown.
+ */
 type PendingConfirm =
-  | { kind: 'rotate'; keyId: string; prefix: string }
   | { kind: 'revoke'; keyId: string; prefix: string }
-  | { kind: 'secret' }
-  | { kind: 'authenticator' }
   | { kind: 'status'; next: 'ACTIVE' | 'DISABLED' }
 
 const DELIVERY_PAGE_SIZE = 10
-
-function splitList(value: string): string[] {
-  return value
-    .split(/[\s,]+/)
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-}
 
 function formatWhen(value: string | null): string {
   return formatDateTimeIst(value)
@@ -68,20 +63,12 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
   const [busy, setBusy] = useState<string | null>(null)
   const [reveal, setReveal] = useState<GatewaySecretReveal | null>(null)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
-  const [webhookUrl, setWebhookUrl] = useState('')
-  const [ipAllowlist, setIpAllowlist] = useState('')
-  const [returnHosts, setReturnHosts] = useState('')
-  const [expirySeconds, setExpirySeconds] = useState('900')
   const [newKeyLabel, setNewKeyLabel] = useState('')
 
   const base = `/api/v1/merchants/${merchantId}/gateway`
 
   const applyConfig = useCallback((next: GatewayConfigView) => {
     setConfig(next)
-    setWebhookUrl(next.webhook_url ?? '')
-    setIpAllowlist(next.ip_allowlist.join(', '))
-    setReturnHosts(next.return_url_hosts.join(', '))
-    setExpirySeconds(String(next.payin_expiry_seconds))
   }, [])
 
   const loadConfig = useCallback(async () => {
@@ -134,23 +121,6 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
       onChanged()
     })
 
-  const handleSaveSettings = () =>
-    run('settings', async () => {
-      const expiry = Number.parseInt(expirySeconds, 10)
-      applyConfig(
-        await apiRequest<GatewayConfigView>(base, {
-          method: 'PATCH',
-          body: {
-            webhook_url: webhookUrl.trim() === '' ? null : webhookUrl.trim(),
-            ip_allowlist: splitList(ipAllowlist),
-            return_url_hosts: splitList(returnHosts),
-            ...(Number.isFinite(expiry) ? { payin_expiry_seconds: expiry } : {}),
-          },
-        }),
-      )
-      toast.success('API settings saved')
-    })
-
   const handleCreateKey = () =>
     run('key', async () => {
       const result = await apiRequest<GatewaySecretReveal>(`${base}/keys`, {
@@ -160,6 +130,7 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
       setReveal(result)
       setNewKeyLabel('')
       await loadConfig()
+      onChanged()
     })
 
   const handleTestWebhook = () =>
@@ -204,21 +175,9 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
     const pending = pendingConfirm
     if (!pending) return
     void run('confirm', async () => {
-      if (pending.kind === 'rotate') {
-        setReveal(await apiRequest<GatewaySecretReveal>(`${base}/keys/${pending.keyId}/rotate`, { method: 'POST' }))
-        toast.success('Key rotated. The old key keeps working for 24 hours.')
-      }
       if (pending.kind === 'revoke') {
         await apiRequest(`${base}/keys/${pending.keyId}/revoke`, { method: 'POST' })
         toast.success('Key revoked')
-      }
-      if (pending.kind === 'secret') {
-        setReveal(await apiRequest<GatewaySecretReveal>(`${base}/webhook-secret`, { method: 'POST' }))
-        toast.success('Webhook secret regenerated')
-      }
-      if (pending.kind === 'authenticator') {
-        setReveal(await apiRequest<GatewaySecretReveal>(`${base}/authenticator/regenerate`, { method: 'POST' }))
-        toast.success('Pay-out authenticator regenerated')
       }
       if (pending.kind === 'status') {
         await apiRequest(base, { method: 'PATCH', body: { status: pending.next } })
@@ -226,6 +185,7 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
       }
       setPendingConfirm(null)
       await loadConfig()
+      onChanged()
     })
   }
 
@@ -253,7 +213,8 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
               Enable API integration
             </PrimaryButton>
             <span className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-              Locks this exchange master to the Gateway API. The API key and webhook secret are shown once.
+              Locks this exchange master to the Gateway API. The API key and webhook secret can be copied again
+              from the main form.
             </span>
           </div>
         )}
@@ -261,14 +222,13 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
     )
   }
 
-  const baseUrl = typeof window === 'undefined' ? config.base_url_path : `${window.location.origin}${config.base_url_path}`
   const isActive = config.status === 'ACTIVE'
 
   return (
     <>
       <FormSection
         title="API Integration"
-        description="Keys and webhook secret are shown once — store them in the panel."
+        description="Callback URL, API key and webhook secret are on the main form."
       >
         {error ? (
           <div className="mb-3">
@@ -282,87 +242,23 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
               <StatusBadge status={config.status ?? 'DISABLED'} />
             </div>
           </FormField>
-          <div className="md:col-span-2">
-            <FormField label="Base URL" wrap>
-              <div className="flex min-w-0 items-center gap-2">
-                <Input value={baseUrl} readOnly className="min-w-0 flex-1" aria-label="Gateway base URL" />
-                <span className="shrink-0">
-                  <CopyButton value={baseUrl} label="Copy base URL" />
-                </span>
-              </div>
-            </FormField>
-          </div>
         </FormGrid>
-
-        <div className="mt-qp-gap">
-          <FormGrid cols={2}>
-            <div className="md:col-span-2">
-              <FormField label="Webhook URL" wrap hint="https only outside local. Events are signed with x-sp-signature.">
-                <Input
-                  value={webhookUrl}
-                  onChange={(event) => setWebhookUrl(event.target.value)}
-                  placeholder="https://panel.example.com/safepay247/webhook"
-                  disabled={!canEdit}
-                  aria-label="Webhook URL"
-                />
-              </FormField>
-            </div>
-            <FormField label="Pay-In expiry (seconds)" hint="60 to 86400. Unpaid pay-ins are rejected as EXPIRED.">
-              <Input
-                type="number"
-                min={60}
-                max={86400}
-                value={expirySeconds}
-                onChange={(event) => setExpirySeconds(event.target.value)}
-                disabled={!canEdit}
-                aria-label="Pay-In expiry seconds"
-              />
-            </FormField>
-            <FormField label="IP allowlist" hint="Comma separated. Empty allows any IP.">
-              <Input
-                value={ipAllowlist}
-                onChange={(event) => setIpAllowlist(event.target.value)}
-                placeholder="203.0.113.9, 198.51.100.4"
-                disabled={!canEdit}
-                aria-label="IP allowlist"
-              />
-            </FormField>
-            <FormField label="Return URL hosts" hint="Comma separated host names; *.example.com allowed.">
-              <Input
-                value={returnHosts}
-                onChange={(event) => setReturnHosts(event.target.value)}
-                placeholder="shop.example.com"
-                disabled={!canEdit}
-                aria-label="Return URL hosts"
-              />
-            </FormField>
-          </FormGrid>
-          {canEdit ? (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <PrimaryButton onClick={() => void handleSaveSettings()} loading={busy === 'settings'} disabled={busy !== null}>
-                Save settings
-              </PrimaryButton>
-              <OutlineButton onClick={() => void handleTestWebhook()} disabled={busy !== null || !config.webhook_url || !isActive}>
-                {busy === 'test' ? 'Sending…' : 'Send test webhook'}
+        {canEdit ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <OutlineButton onClick={() => void handleTestWebhook()} disabled={busy !== null || !config.webhook_url || !isActive}>
+              {busy === 'test' ? 'Sending…' : 'Send test webhook'}
+            </OutlineButton>
+            {isActive ? (
+              <DangerButton onClick={() => setPendingConfirm({ kind: 'status', next: 'DISABLED' })} disabled={busy !== null}>
+                Disable API access
+              </DangerButton>
+            ) : (
+              <OutlineButton onClick={() => setPendingConfirm({ kind: 'status', next: 'ACTIVE' })} disabled={busy !== null}>
+                Enable API access
               </OutlineButton>
-              <OutlineButton onClick={() => setPendingConfirm({ kind: 'secret' })} disabled={busy !== null}>
-                Regenerate webhook secret
-              </OutlineButton>
-              <OutlineButton onClick={() => setPendingConfirm({ kind: 'authenticator' })} disabled={busy !== null}>
-                {config.payout_authenticator_issued ? 'Regenerate pay-out authenticator' : 'Issue pay-out authenticator'}
-              </OutlineButton>
-              {isActive ? (
-                <DangerButton onClick={() => setPendingConfirm({ kind: 'status', next: 'DISABLED' })} disabled={busy !== null}>
-                  Disable API access
-                </DangerButton>
-              ) : (
-                <OutlineButton onClick={() => setPendingConfirm({ kind: 'status', next: 'ACTIVE' })} disabled={busy !== null}>
-                  Enable API access
-                </OutlineButton>
-              )}
-            </div>
-          ) : null}
-        </div>
+            )}
+          </div>
+        ) : null}
       </FormSection>
 
       <FormSection title="API keys">
@@ -385,12 +281,6 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
             actions:
               canEdit && key.status === 'ACTIVE' ? (
                 <div className="flex gap-2">
-                  <OutlineButton
-                    onClick={() => setPendingConfirm({ kind: 'rotate', keyId: key.id, prefix: key.key_prefix })}
-                    disabled={busy !== null || key.expires_at !== null}
-                  >
-                    Rotate
-                  </OutlineButton>
                   <DangerButton
                     onClick={() => setPendingConfirm({ kind: 'revoke', keyId: key.id, prefix: key.key_prefix })}
                     disabled={busy !== null}
@@ -479,7 +369,8 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
           }
         >
           <p className="mb-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
-            These values are shown once and cannot be read again. Store them in the panel&apos;s secret store.
+            Store these in the panel&apos;s secret store. You can copy the live API key and webhook secret again
+            from the main form.
           </p>
           {reveal.api_key ? (
             <FormField label="API key (x-api-key header)" wrap>
@@ -515,43 +406,11 @@ export function GatewayIntegrationSection({ merchantId, panelLocked, canEdit, on
         </Modal>
       ) : null}
 
-      {pendingConfirm?.kind === 'authenticator' ? (
-        <ConfirmDialog
-          title={config.payout_authenticator_issued ? 'Regenerate pay-out authenticator?' : 'Issue pay-out authenticator?'}
-          subtitle="The new QR is shown once. The old authenticator stops working at once, so open pay-out links need the new code."
-          confirmLabel={config.payout_authenticator_issued ? 'Regenerate' : 'Issue'}
-          variant="primary"
-          loading={busy === 'confirm'}
-          onConfirm={handleConfirm}
-          onCancel={() => setPendingConfirm(null)}
-        />
-      ) : null}
-      {pendingConfirm?.kind === 'rotate' ? (
-        <ConfirmDialog
-          title={`Rotate key ${pendingConfirm.prefix}…?`}
-          subtitle="A new key is issued now. The old key keeps working for 24 hours, then stops."
-          confirmLabel="Rotate"
-          variant="primary"
-          loading={busy === 'confirm'}
-          onConfirm={handleConfirm}
-          onCancel={() => setPendingConfirm(null)}
-        />
-      ) : null}
       {pendingConfirm?.kind === 'revoke' ? (
         <ConfirmDialog
           title={`Revoke key ${pendingConfirm.prefix}…?`}
           subtitle="The key stops working on the next request. This cannot be undone."
           confirmLabel="Revoke"
-          loading={busy === 'confirm'}
-          onConfirm={handleConfirm}
-          onCancel={() => setPendingConfirm(null)}
-        />
-      ) : null}
-      {pendingConfirm?.kind === 'secret' ? (
-        <ConfirmDialog
-          title="Regenerate webhook secret?"
-          subtitle="Webhooks are signed with the new secret immediately. Update the panel before the next event."
-          confirmLabel="Regenerate"
           loading={busy === 'confirm'}
           onConfirm={handleConfirm}
           onCancel={() => setPendingConfirm(null)}

@@ -87,3 +87,31 @@ export interface MerchantPortalEnableResult {
   temporary_password: string
   require_password_change: true
 }
+
+/** A Banker as the Routing screen shows it. */
+export interface RoutingBankerRef {
+  id: string
+  username: string
+  display_name: string
+}
+
+/**
+ * Routing screen row (`GET /routing/merchants`): only the deposit and
+ * withdrawal routing of one Exchange Master, nothing else from it.
+ */
+export interface MerchantRoutingItem {
+  id: string
+  merchant_code: string
+  display_name: string
+  status: MerchantStatus
+  /** Deposit Managed By. */
+  bank_banker_mode: BankBankerMode
+  /** Empty when bank_banker_mode is ALL. */
+  bank_bankers: RoutingBankerRef[]
+  /** Withdrawal routing. */
+  payout_banker_mode: PayoutBankerMode
+  /** Empty when payout_banker_mode is ALL. */
+  payout_bankers: RoutingBankerRef[]
+  /** NULL = withdrawals land in the Super Admin queue. */
+  default_payout_banker: RoutingBankerRef | null
+}

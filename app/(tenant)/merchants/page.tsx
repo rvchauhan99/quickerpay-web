@@ -2,15 +2,19 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
-import type { MerchantDetail, MerchantListItem, Pagination } from '@quickerpay/shared-types'
+import type { GatewaySecretReveal, MerchantDetail, MerchantListItem, Pagination } from '@quickerpay/shared-types'
 import { MERCHANT_STATUSES } from '@quickerpay/shared-types'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageHeader, PrimaryButton, PageLoading } from '@/components/ui/PageHeader'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { CopyButton } from '@/components/ui/CopyButton'
+import { Modal } from '@/components/ui/Modal'
+import { PayoutAuthenticatorReveal } from '@/components/forms/PayoutAuthenticatorReveal'
+import { ResetTemporaryPasswordDialog } from '@/components/forms/ResetTemporaryPasswordDialog'
 import { DataTable, EmptyState, FilterBar, StatusBadge, TableSkeleton } from '@/components/ui/FilterBar'
 import { IconButton } from '@/components/ui/IconButton'
-import { Pencil, List, Ban, CircleCheck } from 'lucide-react'
+import { Pencil, List, Ban, CircleCheck, KeyRound, ShieldCheck } from 'lucide-react'
 import { Input } from '@/components/forms/Input'
 import { Select } from '@/components/forms/Select'
 import { FormField } from '@/components/forms/FormField'
@@ -40,6 +44,10 @@ export default function MerchantsPage() {
   const [suspend, setSuspend] = useState<MerchantDetail | null>(null)
   const [activate, setActivate] = useState<MerchantDetail | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [passwordTarget, setPasswordTarget] = useState<MerchantDetail | null>(null)
+  const [passwordDone, setPasswordDone] = useState<{ merchant: MerchantDetail; password: string } | null>(null)
+  const [twoFaTarget, setTwoFaTarget] = useState<MerchantDetail | null>(null)
+  const [twoFaDone, setTwoFaDone] = useState<{ merchant: MerchantDetail; reveal: GatewaySecretReveal } | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -89,6 +97,25 @@ export default function MerchantsPage() {
     }
   }
 
+  /** Replaces the Exchange Master's pay-out authenticator; the old code stops working at once. */
+  const handleResetTwoFa = async () => {
+    if (!accessToken || !twoFaTarget || submitting) return
+    setSubmitting(true)
+    try {
+      const reveal = await apiRequest<GatewaySecretReveal>(
+        `/api/v1/merchants/${twoFaTarget.id}/gateway/authenticator/regenerate`,
+        { method: 'POST', token: accessToken },
+      )
+      setTwoFaDone({ merchant: twoFaTarget, reveal })
+      setTwoFaTarget(null)
+      toast.success('Authenticator reset. Share the new QR with the exchange.')
+    } catch (caught) {
+      toast.error(caught instanceof ApiClientError ? caught.displayMessage() : 'Could not reset the authenticator')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const handleActivate = async () => {
     if (!accessToken || !activate || submitting) return
     setSubmitting(true)
@@ -107,6 +134,9 @@ export default function MerchantsPage() {
       setSubmitting(false)
     }
   }
+
+  const canEdit = hasMenu(menus, 'MERCHANTS', 'can_edit')
+  const isSuperAdmin = user.role === 'SUPER_ADMIN'
 
   return (
     <AppShell title={merchantLabel({ plural: true })} role={user.role} menus={menus}>
@@ -161,6 +191,20 @@ export default function MerchantsPage() {
               <span className="flex items-center gap-1">
                 <IconButton href={`/merchants/${row.id}`} icon={<Pencil size={15} strokeWidth={1.75} />} tooltip="Edit" />
                 <IconButton href={`/transactions?merchant_id=${row.id}`} icon={<List size={15} strokeWidth={1.75} />} tooltip="View transactions" />
+                {canEdit && row.portal_user_id && row.portal_user_status === 'ACTIVE' ? (
+                  <IconButton
+                    icon={<KeyRound size={15} strokeWidth={1.75} />}
+                    tooltip="Reset password"
+                    onClick={() => setPasswordTarget(row)}
+                  />
+                ) : null}
+                {canEdit && isSuperAdmin && row.integration_type === 'API' ? (
+                  <IconButton
+                    icon={<ShieldCheck size={15} strokeWidth={1.75} />}
+                    tooltip="Reset 2FA"
+                    onClick={() => setTwoFaTarget(row)}
+                  />
+                ) : null}
                 {hasMenu(menus, 'MERCHANTS', 'can_edit') && row.status === 'ACTIVE' ? (
                   <IconButton variant="danger" icon={<Ban size={15} strokeWidth={1.75} />} tooltip="Suspend" onClick={() => setSuspend(row)} />
                 ) : null}
@@ -185,6 +229,90 @@ export default function MerchantsPage() {
           onCancel={() => setSuspend(null)}
           onConfirm={() => void handleSuspend()}
         />
+      ) : null}
+      {passwordTarget?.portal_user_id && accessToken ? (
+        <ResetTemporaryPasswordDialog
+          userId={passwordTarget.portal_user_id}
+          accessToken={accessToken}
+          title={`Reset password for ${passwordTarget.portal_username ?? passwordTarget.merchant_code}`}
+          subtitle={`Sets a temporary portal password for ${passwordTarget.legal_name} and forces a change on next login. All sessions are revoked.`}
+          confirmLabel="Reset password"
+          onClose={() => setPasswordTarget(null)}
+          onDone={(temporaryPassword) => {
+            setPasswordDone({ merchant: passwordTarget, password: temporaryPassword })
+            toast.success('Password reset. Sessions revoked.')
+          }}
+        />
+      ) : null}
+      {passwordDone ? (
+        <Modal
+          title="Portal login details"
+          footer={
+            <div className="flex justify-end">
+              <PrimaryButton onClick={() => setPasswordDone(null)}>Done</PrimaryButton>
+            </div>
+          }
+        >
+          <p className="mb-3 text-xs" style={{ color: 'var(--qp-text-muted)' }}>
+            Share these with {passwordDone.merchant.legal_name}. The temporary password must be changed at the next
+            portal login and is not shown again.
+          </p>
+          <FormField label="Username">
+            <div className="flex items-center gap-1">
+              <Input
+                value={passwordDone.merchant.portal_username ?? passwordDone.merchant.merchant_code}
+                readOnly
+                className="font-mono"
+                aria-label="Portal username"
+              />
+              <CopyButton
+                value={passwordDone.merchant.portal_username ?? passwordDone.merchant.merchant_code}
+                label="Copy portal username"
+                successMessage="Copied username"
+              />
+            </div>
+          </FormField>
+          <div className="mt-3">
+            <FormField label="Temporary password">
+              <div className="flex items-center gap-1">
+                <Input value={passwordDone.password} readOnly className="font-mono" aria-label="Temporary password" />
+                <CopyButton
+                  value={passwordDone.password}
+                  label="Copy temporary password"
+                  successMessage="Copied temporary password"
+                />
+              </div>
+            </FormField>
+          </div>
+        </Modal>
+      ) : null}
+      {twoFaTarget ? (
+        <ConfirmDialog
+          title={`Reset 2FA for ${twoFaTarget.legal_name}?`}
+          subtitle="Issues a new pay-out authenticator. The old code stops working at once, so open pay-out links need the new code."
+          confirmLabel="Reset 2FA"
+          variant="primary"
+          loading={submitting}
+          onCancel={() => setTwoFaTarget(null)}
+          onConfirm={() => void handleResetTwoFa()}
+        />
+      ) : null}
+      {twoFaDone ? (
+        <Modal
+          title={`New authenticator · ${twoFaDone.merchant.merchant_code}`}
+          size="lg"
+          footer={
+            <div className="flex justify-end">
+              <PrimaryButton onClick={() => setTwoFaDone(null)}>Done</PrimaryButton>
+            </div>
+          }
+        >
+          <p className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>
+            {twoFaDone.merchant.legal_name}. You can open this QR again from the {merchantLabel()} page, Advanced
+            Settings, Authenticator.
+          </p>
+          <PayoutAuthenticatorReveal reveal={twoFaDone.reveal} />
+        </Modal>
       ) : null}
       {activate ? (
         <ConfirmDialog
