@@ -10,8 +10,8 @@ import { apiRequest } from '@/lib/api'
 import { roleLabel } from '@/lib/labels'
 import { isLabConsole } from '@/lib/lab'
 import { hasMenu, useSession } from '@/lib/session'
-import { formatNavBadgeCount, useNavQueueCounts } from '@/lib/useNavQueueCounts'
-import { HeaderActionsSlotContext, PageBackContext } from '@/lib/pageBack'
+import { canSeeCapacity, formatNavBadgeCount, useNavQueueCounts } from '@/lib/useNavQueueCounts'
+import { PageBackContext } from '@/lib/pageBack'
 import { ArrowLeft, FlaskConical, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
 
 const SIDEBAR_COLLAPSED_KEY = 'qp.ui.sidebarCollapsed'
@@ -350,12 +350,11 @@ export function AppShell({
   const searchParams = useSearchParams()
   const search = searchParams?.toString() ?? ''
   const router = useRouter()
-  /* Screens with their own Back (FilterBar, PageHeader link) register here; the top bar
-     shows its fallback arrow only when none did. Dashboard is the landing screen. */
+  /* Screens with their own Back (FilterBar, PageHeader link) register here; the shell
+     shows its fallback button above the page only when none did. Dashboard is the landing screen. */
   const [pageBackCount, setPageBackCount] = useState(0)
   const registerPageBack = useCallback((delta: 1 | -1) => setPageBackCount((count) => count + delta), [])
-  const showHeaderBack = pageBackCount === 0 && pathname !== '/dashboard'
-  const [headerActionsSlot, setHeaderActionsSlot] = useState<HTMLElement | null>(null)
+  const showFallbackBack = pageBackCount === 0 && pathname !== '/dashboard'
   
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -713,7 +712,7 @@ export function AppShell({
       >
         {/* Logo */}
         <div className="flex h-qp-header shrink-0 items-center justify-center overflow-hidden px-4">
-          <BrandLockup size="md" copyClassName={SIDE_LABEL} />
+          <BrandLockup size="md" tone="dark" copyClassName={SIDE_LABEL} />
         </div>
 
         {/* Primary nav — FastTag order; Banker opens floating sheet between Exchange Master and Party Master */}
@@ -724,17 +723,32 @@ export function AppShell({
         {/* User Role */}
         <div className="shrink-0 overflow-hidden">
           <div className="mx-3.5 border-t border-[var(--qp-sidebar-border)]" />
+          {/* The top bar has no room for the counters below xl, so they sit here instead. */}
+          {canSeeCapacity(role) ? (
+            <dl
+              className={`mx-3.5 space-y-1.5 whitespace-nowrap px-2 pt-3.5 text-xs font-semibold text-[var(--qp-sidebar-text)] xl:hidden ${collapsed ? 'lg:hidden' : ''}`}
+            >
+              <div className="flex items-center justify-between">
+                <dt>Online Bankers</dt>
+                <dd className="font-bold qp-tabular">{queueCounts.online_bankers ?? '…'}</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt>Payment methods</dt>
+                <dd className="font-bold qp-tabular">{queueCounts.active_payment_methods ?? '…'}</dd>
+              </div>
+            </dl>
+          ) : null}
           <div className="mx-3.5 flex items-center justify-between gap-2 overflow-hidden whitespace-nowrap px-2 py-4">
             <div className={`flex min-w-0 items-center gap-2.5 ${collapsed ? 'lg:hidden' : ''}`}>
               <UserRound size={16} strokeWidth={1.9} className="shrink-0 text-[var(--qp-sidebar-icon)]" aria-hidden="true" />
-              <span className="truncate text-xs font-bold uppercase tracking-[0.03em] text-qp-ink-2">
+              <span className="truncate text-xs font-bold uppercase tracking-[0.03em] text-[var(--qp-sidebar-text)]">
                 {formatRole(role)}
               </span>
             </div>
             <button
               type="button"
               onClick={toggleCollapsed}
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-[var(--qp-sidebar-muted)] transition-colors hover:bg-[var(--qp-sidebar-hover)] hover:text-qp-ink lg:flex"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-[var(--qp-sidebar-muted)] transition-colors hover:bg-[var(--qp-sidebar-hover)] hover:text-[var(--qp-sidebar-active-text)] lg:flex"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-pressed={collapsed}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -761,31 +775,15 @@ export function AppShell({
                 <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
               </svg>
             </button>
-            {showHeaderBack ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.history.length > 1) router.back()
-                  else router.push('/dashboard')
-                }}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border border-qp-border bg-qp-card px-2.5 text-[13px] font-semibold text-qp-ink-2 transition-colors hover:bg-qp-muted"
-                aria-label="Back"
-              >
-                <ArrowLeft size={15} strokeWidth={2.25} aria-hidden="true" />
-                <span className="hidden sm:inline">Back</span>
-              </button>
-            ) : null}
             {title ? (
-              <h1 className="truncate text-[length:var(--qp-title-size)] font-bold tracking-[-0.02em] text-qp-ink">{title}</h1>
+              <h1 className="truncate text-[length:var(--qp-title-size)] font-bold tracking-[-0.02em] text-qp-primary">{title}</h1>
             ) : null}
           </div>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {/* PageHeader portals its primary action (e.g. Create Banker) here on sm and up. */}
-            <div ref={setHeaderActionsSlot} className="hidden shrink-0 items-center gap-2 sm:flex" />
-          <HeaderToggles
-            onlineBankers={queueCounts.online_bankers}
-            activePaymentMethods={queueCounts.active_payment_methods}
-          />
+            <HeaderToggles
+              onlineBankers={queueCounts.online_bankers}
+              activePaymentMethods={queueCounts.active_payment_methods}
+            />
           </div>
         </header>
 
@@ -850,9 +848,22 @@ export function AppShell({
 
         {/* Page content */}
         <main className="mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-qp-page-x py-qp-page">
-          <PageBackContext.Provider value={registerPageBack}>
-            <HeaderActionsSlotContext.Provider value={headerActionsSlot}>{children}</HeaderActionsSlotContext.Provider>
-          </PageBackContext.Provider>
+          {showFallbackBack ? (
+            <div className="mb-qp-gap">
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.history.length > 1) router.back()
+                  else router.push('/dashboard')
+                }}
+                className="flex h-9 items-center gap-1.5 rounded-[9px] border border-qp-border bg-qp-card px-2.5 text-[13px] font-semibold text-qp-ink-2 transition-colors hover:bg-qp-muted"
+              >
+                <ArrowLeft size={15} strokeWidth={2.25} aria-hidden="true" />
+                Back
+              </button>
+            </div>
+          ) : null}
+          <PageBackContext.Provider value={registerPageBack}>{children}</PageBackContext.Provider>
         </main>
       </div>
     </div>
@@ -911,7 +922,7 @@ function NavItem({
       <span className={`line-clamp-2 min-w-0 flex-1 leading-[1.2] ${tone === 'rail' ? SIDE_LABEL : ''}`}>{label}</span>
       {badge ? (
         <span
-          className={`shrink-0 rounded-full bg-qp-primary px-1.5 py-px text-[11px] font-bold leading-[18px] text-white tabular-nums ${tone === 'rail' ? SIDE_LABEL : ''}`}
+          className={`shrink-0 rounded-full bg-qp-card px-1.5 py-px text-[11px] font-bold leading-[18px] text-qp-primary tabular-nums ${tone === 'rail' ? SIDE_LABEL : ''}`}
           aria-label={`${badge} pending`}
         >
           {badge}

@@ -8,6 +8,11 @@ const POLL_MS = 30_000
 
 const CAPACITY_ROLES: ReadonlySet<UserRole> = new Set(['SUPER_ADMIN', 'ADMIN', 'OPERATOR'])
 
+/** Staff roles that see the Online Bankers / Payment methods counters. */
+export function canSeeCapacity(role: UserRole | undefined): boolean {
+  return role !== undefined && CAPACITY_ROLES.has(role)
+}
+
 const EMPTY: NavQueueCounts = {
   pending_deposit: null,
   pending_withdrawal: null,
@@ -29,7 +34,7 @@ export function useNavQueueCounts(): NavQueueCounts {
   const [counts, setCounts] = useState<NavQueueCounts>(EMPTY)
 
   const role = user?.role
-  const wantCapacity = role !== undefined && CAPACITY_ROLES.has(role)
+  const wantCapacity = canSeeCapacity(role)
   const wantQueues =
     role !== undefined &&
     role !== 'MERCHANT' &&

@@ -13,6 +13,7 @@ const config: Config = {
         qp: {
           primary: 'var(--qp-primary)',
           'primary-dark': 'var(--qp-primary-dark)',
+          'primary-hover': 'var(--qp-primary-hover)',
           'primary-light': 'var(--qp-primary-light)',
           sidebar: 'var(--qp-sidebar-bg)',
           'sidebar-hover': 'var(--qp-sidebar-hover)',

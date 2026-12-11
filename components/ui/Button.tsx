@@ -6,7 +6,7 @@ export type ButtonSize = 'sm' | 'md'
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-[var(--qp-primary)] text-white hover:bg-[var(--qp-primary-dark)]',
+    'border border-transparent bg-[var(--qp-primary)] text-white hover:bg-[var(--qp-primary-hover)]',
   secondary:
     'border border-[var(--qp-border-dark)] bg-[var(--qp-card)] text-[var(--qp-text-primary)] hover:bg-[var(--qp-muted-bg)]',
   danger:

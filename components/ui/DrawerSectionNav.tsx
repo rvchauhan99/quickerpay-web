@@ -33,10 +33,10 @@ export function DrawerSectionNav({
             type="button"
             onClick={() => onChange(section.id)}
             aria-current={active ? 'page' : undefined}
-            className="flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-[var(--qp-sidebar-hover)] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]"
+            className="flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-qp-muted focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--qp-primary-ring)]"
             style={{
-              backgroundColor: active ? 'var(--qp-sidebar-active)' : undefined,
-              color: active ? 'var(--qp-sidebar-active-text)' : 'var(--qp-sidebar-text)',
+              backgroundColor: active ? 'var(--qp-primary-light)' : undefined,
+              color: active ? 'var(--qp-primary)' : 'var(--qp-text-secondary)',
             }}
           >
             <span className="min-w-0 truncate">{section.label}</span>

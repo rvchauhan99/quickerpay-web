@@ -33,7 +33,7 @@ import { apiListRequest, apiRequest, ApiClientError } from '@/lib/api'
 import { formatDateTimeIst } from '@/lib/datetime'
 import { downloadExport } from '@/lib/export'
 import { bankerLabel, merchantLabel } from '@/lib/labels'
-import { canSeeMerchants, canSeeOwnPanelUsernames } from '@/lib/merchant-visibility'
+import { canSeeMerchants } from '@/lib/merchant-visibility'
 import { canAssignPayoutBanker } from '@/lib/payout-assign'
 import { MoneyDisplay } from '@/lib/money'
 import { fromMinor } from '@quickerpay/money'
@@ -42,6 +42,17 @@ import { isLabConsole } from '@/lib/lab'
 import { SuperAdminDirectoryFilters, useSuperAdminDirectory } from '@/lib/useDirectory'
 import { useTenantScreen } from '@/lib/useTenantScreen'
 import { useQueueSync } from '@/lib/live/useQueueSync'
+
+/** Date over time, each kept whole, so every status lists times the same way. */
+function DateTimeCell({ value }: { value: string | null | undefined }) {
+  const [date, time] = formatDateTimeIst(value).split(', ')
+  return (
+    <span className="inline-flex flex-col whitespace-nowrap">
+      <span>{date}</span>
+      {time ? <span>{time}</span> : null}
+    </span>
+  )
+}
 
 export default function PayoutPage() {
   const { ready, user, menus, accessToken, allowed, Forbidden } = useTenantScreen('PAYOUT')
@@ -221,7 +232,6 @@ export default function PayoutPage() {
   }, [accessToken, allowed, menus, user?.role])
 
   const { isSuperAdmin, canFilterMerchants, admins, merchants: directoryMerchants } = useSuperAdminDirectory(accessToken, user?.role)
-  const showPanelUsername = canSeeOwnPanelUsernames(user?.role)
 
   if (!ready || !user) return <PageLoading />
   if (!allowed) return Forbidden
@@ -628,14 +638,13 @@ export default function PayoutPage() {
             { key: 'amount', heading: 'AMOUNT' },
             { key: 'utr', heading: 'UTR' },
             { key: 'created', heading: 'CREATED' },
-            ...(showPanelUsername ? [{ key: 'username', heading: 'USERNAME' }] : []),
             ...(isMerchant ? [{ key: 'assignment', heading: 'ASSIGNMENT' }] : []),
             { key: 'bank', heading: 'BANK DETAILS' },
             { key: 'status', heading: 'STATUS' },
             ...(isPendingView
               ? []
               : [
-                  { key: 'actionTime', heading: 'ACTION TIME', nowrap: true },
+                  { key: 'actionTime', heading: 'ACTION TIME' },
                   { key: 'reason', heading: 'REASON' },
                 ]),
             { key: 'actions', heading: 'ACTION', nowrap: true, sticky: 'right' as const },
@@ -672,19 +681,14 @@ export default function PayoutPage() {
             created:
               row.source === 'API' || row.source === 'MERCHANT' ? (
                 <span className="flex flex-col">
-                  <span>{formatDateTimeIst(row.created_at)}</span>
+                  <DateTimeCell value={row.created_at} />
                   <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-primary)' }}>
                     {row.source === 'API' ? 'API' : merchantLabel()}
                   </span>
                 </span>
               ) : (
-                formatDateTimeIst(row.created_at)
+                <DateTimeCell value={row.created_at} />
               ),
-            ...(showPanelUsername
-              ? {
-                  username: row.supago_username ?? '—',
-                }
-              : {}),
             ...(isMerchant
               ? {
                   assignment: row.banker_user_id ? 'Assigned' : 'Not assigned',
@@ -692,10 +696,15 @@ export default function PayoutPage() {
               : {}),
             bank: <PayoutBankDetailsCell row={row} />,
             status: <StatusBadge status={row.status} />,
-            actionTime: formatDateTimeIst(row.action_at),
-            reason: row.status === 'REJECTED' && row.failure_reason ? row.failure_reason : '—',
+            actionTime: <DateTimeCell value={row.action_at} />,
+            reason:
+              row.status === 'REJECTED' && row.failure_reason ? (
+                <span className="mx-auto block w-max max-w-[180px] [overflow-wrap:anywhere]">{row.failure_reason}</span>
+              ) : (
+                '—'
+              ),
             actions: (
-              <span className="flex flex-wrap items-center gap-1">
+              <span className="flex items-center gap-1">
                 <IconButton href={`/payout/${row.id}`} icon={<Eye size={15} strokeWidth={1.75} />} tooltip="View details" />
                 {row.has_attachment ? (
                   <IconButton

@@ -131,6 +131,8 @@ export default function GeneralPage() {
   return (
     <AppShell title="General Management" role={user.role} menus={menus}>
       <PageHeader
+        backHref="/dashboard"
+        backLabel="Dashboard"
         meta={
           position ? (
             <span>

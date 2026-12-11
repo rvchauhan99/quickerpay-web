@@ -53,7 +53,7 @@ export function ChartCard({
         className="flex min-h-[56px] flex-wrap items-center justify-between gap-2 border-b border-[var(--qp-row-border)] px-5 py-3.5"
       >
         <div className="min-w-0">
-          <h2 className="truncate text-base font-bold tracking-[-0.01em] text-qp-ink">{title}</h2>
+          <h2 className="truncate text-base font-bold tracking-[-0.01em] text-qp-primary">{title}</h2>
           {subtitle ? (
             <p className="mt-0.5 truncate text-xs text-qp-subtle">{subtitle}</p>
           ) : null}

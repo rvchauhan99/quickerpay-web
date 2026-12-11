@@ -1,14 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useContext } from 'react'
-import { createPortal } from 'react-dom'
-import { HeaderActionsSlotContext, useRegisterPageBack } from '@/lib/pageBack'
+import { useRegisterPageBack } from '@/lib/pageBack'
 import { Button } from './Button'
 
 /* ─── PageHeader ──────────────────────────────────────────────────────────────
    Toolbar above a page's content: back link, subtitle, meta, actions.
    The screen title lives only in the AppShell header; this never repeats it.
+   Page buttons stay here, in the page, never in the top bar.
    Renders nothing when there is no back link, subtitle, meta or action.
    Usage:
      <PageHeader
@@ -31,23 +30,8 @@ export function PageHeader({
   meta?: React.ReactNode
 }) {
   useRegisterPageBack(Boolean(backHref))
-  const headerSlot = useContext(HeaderActionsSlotContext)
-  /* Inside AppShell the action moves into the top bar (sm and up) so the page body
-     does not spend a row on one button; phones keep it in the page. */
-  const actionInHeader = Boolean(action && headerSlot)
-  const portaled = actionInHeader && headerSlot ? createPortal(action, headerSlot) : null
   if (!backHref && !subtitle && !meta && !action) return null
-  if (!backHref && !subtitle && !meta && actionInHeader) {
-    return (
-      <>
-        {portaled}
-        <div className="mb-qp-gap flex flex-wrap items-center justify-end gap-2 sm:hidden">{action}</div>
-      </>
-    )
-  }
   return (
-    <>
-    {portaled}
     <div className="mb-qp-gap flex min-h-qp-ctl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
         {backHref ? (
@@ -67,12 +51,11 @@ export function PageHeader({
         {meta ? <div className="text-[13px] text-qp-subtle">{meta}</div> : null}
       </div>
       {action ? (
-        <div className={`flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:justify-end ${actionInHeader ? 'sm:hidden' : ''}`}>
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto sm:shrink-0">
           {action}
         </div>
       ) : null}
     </div>
-    </>
   )
 }
 
