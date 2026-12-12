@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ApiClientError, apiRequest } from '@/lib/api'
 import { merchantLabel, roleLabel } from '@/lib/labels'
 import { useSession } from '@/lib/session'
+import { canSeeCapacity } from '@/lib/useNavQueueCounts'
 
 /* ─── Toggle chip: pill-style with coloured dot indicator ─────────────────── */
 function ToggleChip({
@@ -46,16 +47,21 @@ function ToggleChip({
   )
 }
 
-/** Read-only capacity chip — same density as ToggleChip, no click handler. */
-function CapacityChip({ label, value }: { label: string; value: number | null }) {
+/**
+ * Read-only capacity chip — same density as ToggleChip, no click handler.
+ * Short label from xl, full label from 1400px; narrower screens use the side menu footer.
+ */
+function CapacityChip({ label, shortLabel, value }: { label: string; shortLabel: string; value: number | null }) {
   const display = value === null ? '…' : String(value)
   return (
     <span
-      className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full border border-qp-border bg-[var(--qp-th-bg)] px-3.5 text-xs font-semibold text-qp-ink-2 2xl:flex"
-      aria-label={`${label}: ${display}`}
+      className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full border border-qp-border bg-[var(--qp-th-bg)] px-3.5 text-xs font-semibold text-qp-ink-2 xl:flex"
+      title={`${label}: ${display}`}
     >
       <span className="h-2 w-2 rounded-full bg-qp-primary" aria-hidden="true" />
-      {label}: <span className="font-bold text-qp-ink">{display}</span>
+      <span className="hidden min-[1400px]:inline">{label}:</span>
+      <span className="min-[1400px]:hidden">{shortLabel}:</span>
+      <span className="font-bold text-qp-ink">{display}</span>
     </span>
   )
 }
@@ -96,8 +102,7 @@ export function HeaderToggles({
 
   if (!user) return null
 
-  const showCapacity =
-    user.role === 'SUPER_ADMIN' || user.role === 'ADMIN' || user.role === 'OPERATOR'
+  const showCapacity = canSeeCapacity(user.role)
   const showAutoAccept = user.role === 'SUPER_ADMIN' || user.role === 'BANKER'
   const showOnline = user.role === 'SUPER_ADMIN' || user.role === 'BANKER' || user.role === 'OPERATOR'
 
@@ -203,8 +208,8 @@ export function HeaderToggles({
       ) : null}
 
       {/* Capacity (staff only) — left of Auto Accept / Online; … until first poll */}
-      {showCapacity ? <CapacityChip label="Online Bankers" value={onlineBankers} /> : null}
-      {showCapacity ? <CapacityChip label="Payment methods" value={activePaymentMethods} /> : null}
+      {showCapacity ? <CapacityChip label="Online Bankers" shortLabel="Bankers" value={onlineBankers} /> : null}
+      {showCapacity ? <CapacityChip label="Payment methods" shortLabel="Methods" value={activePaymentMethods} /> : null}
 
       {/* Status toggles */}
       {showAutoAccept ? (

@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 /* ─── Design tokens — one fixed look (docs/09_FRONTEND.md §5) ────────────────
-   Plain & polished: white sidebar with warm active item, navy primary,
+   Plain & polished: navy sidebar with blue active item, navy primary,
    rounded white panels, row-divider tables, pill statuses. System UI font.
 ──────────────────────────────────────────────────────────────────────────── */
 :root {
   /* Brand */
-  --qp-primary: #263a58;
-  --qp-primary-dark: #1b2a41;
-  --qp-primary-light: #f1f4f8;
-  --qp-primary-ring: rgba(38, 58, 88, 0.14);
-  --qp-gold: #e9b94f;
-  --qp-gold-soft: #f3d58a;
+  --qp-primary: #0b2850;
+  --qp-primary-dark: #071d3a;
+  /* Fill hover only; primary-dark doubles as text on light boxes. */
+  --qp-primary-hover: #1769aa;
+  --qp-primary-light: #e5f0fc;
+  --qp-primary-ring: rgba(23, 105, 170, 0.18);
 
-  /* Sidebar (white panel, warm active) */
-  --qp-sidebar-bg: #ffffff;
-  --qp-sidebar-hover: #f5f7fa;
-  --qp-sidebar-active: #fff4e8;
-  --qp-sidebar-text: #498392;
-  --qp-sidebar-muted: #697486;
-  --qp-sidebar-icon: #498392;
-  --qp-sidebar-border: #e8ebf0;
-  --qp-sidebar-active-text: #498392;
+  /* Sidebar (navy panel, blue active). Only valid on the navy surface. */
+  --qp-sidebar-bg: #0b2850;
+  --qp-sidebar-hover: #153b68;
+  --qp-sidebar-active: #1769aa;
+  --qp-sidebar-text: #eaf3ff;
+  --qp-sidebar-muted: #c9ddf4;
+  --qp-sidebar-icon: #c9ddf4;
+  --qp-sidebar-border: #315782;
+  --qp-sidebar-active-text: #ffffff;
   --qp-sidebar-width: 232px;
 
   /* Content */
-  --qp-surface: #f8f9fb;
+  --qp-surface: #f0f5fc;
   --qp-card: #ffffff;
-  --qp-border: #e8ebf0;
-  --qp-border-dark: #d7dce4;
-  --qp-muted-bg: #f5f7fa;
+  --qp-border: #dce5f0;
+  --qp-border-dark: #c5d3e3;
+  --qp-muted-bg: #f7fafe;
 
   /* Text */
-  --qp-text-primary: #111827;
-  --qp-text-secondary: #1f2937;
-  --qp-text-muted: #6a7282;
-  --qp-label: #364153;
+  --qp-text-primary: #26364a;
+  --qp-text-secondary: #344a63;
+  --qp-text-muted: #506b88;
+  --qp-label: #506b88;
 
   /* Aliases kept for older call sites */
   --qp-text: var(--qp-text-primary);
@@ -48,20 +48,20 @@
   --qp-primary-muted: var(--qp-primary-light);
 
   /* Buttons */
-  --qp-btn-secondary-bg: #eef1f5;
-  --qp-btn-secondary-hover: #e4e8ee;
-  --qp-btn-secondary-text: #344256;
+  --qp-btn-secondary-bg: #e8f1fb;
+  --qp-btn-secondary-hover: #d9e7f7;
+  --qp-btn-secondary-text: #0b2850;
   --qp-export: #31ae7d;
   --qp-export-dark: #27966a;
 
   /* Tables */
-  --qp-th-bg: #fafbfc;
-  --qp-th-text: #111827;
-  --qp-row-border: #edf0f3;
-  --qp-grid-border: #e5e7eb;
+  --qp-th-bg: #f3f7fc;
+  --qp-th-text: #506b88;
+  --qp-row-border: #e8eef6;
+  --qp-grid-border: #e8eef6;
   /* Header underline: one step stronger so the header reads apart from the data. */
-  --qp-grid-border-strong: #d1d5db;
-  --qp-row-hover: #f8f9fb;
+  --qp-grid-border-strong: #dce5f0;
+  --qp-row-hover: #f3f7fc;
 
   /* Status */
   --qp-success: #24865f;
@@ -73,46 +73,46 @@
   --qp-warning: #ad7826;
   --qp-warning-bg: #fff3dd;
   --qp-warning-border: #f3ddb0;
-  --qp-info: #2f6596;
-  --qp-info-bg: #eaf2fb;
-  --qp-info-border: #c8dcf0;
+  --qp-info: #1769aa;
+  --qp-info-bg: #e5f0fc;
+  --qp-info-border: #c3dbf2;
 
   /* Accent (charts) */
-  --qp-accent: #42b887;
-  --qp-accent-bg: #eff9f4;
+  --qp-accent: #1769aa;
+  --qp-accent-bg: #e5f0fc;
 
   /* Stat card tones */
-  --qp-tone-green-bg: #eff9f4;
-  --qp-tone-green-border: #e1efe7;
-  --qp-tone-green-icon-bg: #dff3e9;
-  --qp-tone-green-icon: #27996c;
-  --qp-tone-green-label: #4c7e65;
-  --qp-tone-amber-bg: #fff6ed;
-  --qp-tone-amber-border: #f4ebdf;
+  --qp-tone-green-bg: #ffffff;
+  --qp-tone-green-border: #dce5f0;
+  --qp-tone-green-icon-bg: #e5f0fc;
+  --qp-tone-green-icon: #1769aa;
+  --qp-tone-green-label: #506b88;
+  --qp-tone-amber-bg: #ffffff;
+  --qp-tone-amber-border: #dce5f0;
   --qp-tone-amber-icon-bg: #ffead2;
   --qp-tone-amber-icon: #e28a32;
   --qp-tone-amber-label: #b8792e;
-  --qp-tone-olive-bg: #f2f9ed;
-  --qp-tone-olive-border: #e4eedb;
-  --qp-tone-olive-icon-bg: #e4f2d9;
-  --qp-tone-olive-icon: #4b8c3c;
-  --qp-tone-olive-label: #4b7a3c;
-  --qp-tone-slate-bg: #f3f5fa;
-  --qp-tone-slate-border: #e8eaf0;
-  --qp-tone-slate-icon-bg: #e7eaf2;
-  --qp-tone-slate-icon: #47536b;
-  --qp-tone-slate-label: #485266;
-  --qp-tone-red-bg: #fff4f4;
-  --qp-tone-red-border: #f6e1e1;
+  --qp-tone-olive-bg: #ffffff;
+  --qp-tone-olive-border: #dce5f0;
+  --qp-tone-olive-icon-bg: #e5f0fc;
+  --qp-tone-olive-icon: #1769aa;
+  --qp-tone-olive-label: #506b88;
+  --qp-tone-slate-bg: #ffffff;
+  --qp-tone-slate-border: #dce5f0;
+  --qp-tone-slate-icon-bg: #e5f0fc;
+  --qp-tone-slate-icon: #1769aa;
+  --qp-tone-slate-label: #506b88;
+  --qp-tone-red-bg: #ffffff;
+  --qp-tone-red-border: #dce5f0;
   --qp-tone-red-icon-bg: #ffe3e3;
   --qp-tone-red-icon: #c14e4e;
   --qp-tone-red-label: #a54545;
 
   /* Sign-in */
-  --qp-auth-bg: #f7f7f5;
-  --qp-auth-card-border: #e8e8e5;
-  --qp-ink-strong: #171717;
-  --qp-ink-strong-hover: #333333;
+  --qp-auth-bg: #f0f5fc;
+  --qp-auth-card-border: #dce5f0;
+  --qp-ink-strong: #0b2850;
+  --qp-ink-strong-hover: #1769aa;
 
   /* Overlay */
   --qp-overlay: rgba(16, 24, 40, 0.33);
@@ -248,7 +248,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #b9c0cb;
+  background: #a9bcd1;
 }
 
 /* ─── Autofill ───────────────────────────────────────────────────────────── */
@@ -297,10 +297,10 @@ textarea:focus-visible {
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .qp-control::placeholder {
-    color: #9aa3b0;
+    color: #8499b0;
   }
   .qp-control:hover:not(:disabled):not(:focus) {
-    border-color: #c3cad5;
+    border-color: #a9bcd1;
   }
   .qp-control:focus {
     outline: none;
@@ -338,7 +338,7 @@ input[type='radio'] {
 }
 
 .qp-shimmer {
-  background: linear-gradient(90deg, #f1f3f6 0px, #e8ebf0 60px, #f1f3f6 120px);
+  background: linear-gradient(90deg, #f0f5fc 0px, #dce5f0 60px, #f0f5fc 120px);
   background-size: 700px 100%;
   animation: qp-shimmer 1.6s ease-in-out infinite;
   border-radius: 6px;
@@ -382,7 +382,7 @@ input[type='radio'] {
 }
 
 .qp-table--striped tbody tr:nth-child(even of :not(.qp-expanded-row)) td {
-  background-color: #fcfcfd;
+  background-color: #fafcff;
 }
 
 .qp-table tbody tr {
@@ -447,6 +447,16 @@ input[type='radio'] {
 /* ─── Sidebar nav hover ──────────────────────────────────────────────────── */
 .qp-nav-item:not([data-active='true']):hover {
   background-color: var(--qp-sidebar-hover);
+}
+
+.qp-nav-item[data-active='true'] {
+  box-shadow: inset 3px 0 0 var(--qp-sidebar-active-text);
+}
+
+/* The default ring is too dark to see on navy. */
+.qp-nav-item:focus-visible {
+  outline: 2px solid var(--qp-sidebar-active-text);
+  outline-offset: -2px;
 }
 
 .qp-subnav-item:not([data-active='true']):hover {

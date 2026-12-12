@@ -142,7 +142,8 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 /* ─── StatCard ────────────────────────────────────────────────────────────────
-   Tinted card with an icon circle (green / amber / olive / slate / red).
+   White card with an icon circle: blue by default, amber / red when the tone
+   carries meaning.
 ──────────────────────────────────────────────────────────────────────────── */
 export type StatTone = 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral'
 
@@ -204,7 +205,7 @@ export function StatCard({
         >
           {label}
         </p>
-        <div className="mt-1 truncate text-lg font-bold leading-tight tracking-[-0.02em] text-qp-ink qp-tabular sm:text-[22px]">
+        <div className="mt-1 truncate text-lg font-bold leading-tight tracking-[-0.02em] text-qp-primary qp-tabular sm:text-[22px]">
           {children}
         </div>
         {hint ? <div className="mt-1 truncate text-xs text-qp-subtle">{hint}</div> : null}

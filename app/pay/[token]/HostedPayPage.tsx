@@ -675,7 +675,7 @@ export function HostedPayPage({ token }: { token: string }) {
                       {upiIntent ? (
                         <a
                           href={upiIntent}
-                          className="w-full py-2.5 px-4 rounded-xl bg-qp-primary hover:bg-qp-primary-dark active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all sm:hidden"
+                          className="w-full py-2.5 px-4 rounded-xl bg-qp-primary hover:bg-qp-primary-hover active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all sm:hidden"
                         >
                           <Smartphone className="w-4 h-4" />
                           <span>Open in UPI App</span>

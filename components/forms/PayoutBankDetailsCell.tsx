@@ -64,11 +64,11 @@ export function buildPayoutBankDetailsBlock(row: PayoutListItem): string {
 function DetailLine({ label, value }: { label: string; value: string }) {
   if (!value || value === '—' || isPlaceholder(value)) return null
   return (
-    <div className="flex min-w-0 gap-1 text-[11px] leading-snug">
-      <span className="shrink-0 font-semibold" style={{ color: 'var(--qp-text-muted)' }}>
+    <div className="flex min-w-0 gap-1.5 text-[11px] leading-snug">
+      <span className="w-8 shrink-0 font-semibold" style={{ color: 'var(--qp-text-muted)' }}>
         {label}
       </span>
-      <span className="min-w-0 break-all font-medium" style={{ color: 'var(--qp-text-primary)' }}>
+      <span className="min-w-0 font-medium [overflow-wrap:anywhere]" style={{ color: 'var(--qp-text-primary)' }}>
         {value}
       </span>
     </div>
@@ -77,6 +77,9 @@ function DetailLine({ label, value }: { label: string; value: string }) {
 
 /* ─── PayoutBankDetailsCell ──────────────────────────────────────────────────
    List-column bank block: all payee fields visible + one Copy all control.
+   `w-max` keeps the column at its content width, so a crowded table scrolls
+   instead of splitting account numbers and IFSC codes; only past the cap do
+   long values wrap.
 ──────────────────────────────────────────────────────────────────────────── */
 export function PayoutBankDetailsCell({ row }: { row: PayoutListItem }) {
   const name = row.beneficiary_name?.trim() || '—'
@@ -88,7 +91,7 @@ export function PayoutBankDetailsCell({ row }: { row: PayoutListItem }) {
   const block = buildPayoutBankDetailsBlock(row)
 
   return (
-    <div className="flex max-w-[280px] items-start gap-1.5 py-0.5">
+    <div className="flex w-max min-w-full max-w-[232px] items-start gap-2 py-0.5 text-left">
       <div className="min-w-0 flex-1 space-y-0.5">
         <DetailLine label="Name" value={name} />
         {upi ? <DetailLine label="UPI" value={upi} /> : null}

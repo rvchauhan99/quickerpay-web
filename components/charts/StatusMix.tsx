@@ -12,7 +12,7 @@ const STATUS_COLOR: Record<string, string> = {
   EXPIRED: 'var(--qp-warning)',
   IN_PROCESS: 'var(--qp-info)',
   INITIATE: 'var(--qp-warning)',
-  REFUND: 'var(--qp-accent)',
+  REFUND: 'var(--qp-text-muted)',
 }
 
 export function statusColor(status: string): string {
